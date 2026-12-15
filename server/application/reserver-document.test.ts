@@ -12,7 +12,7 @@ describe('ReserverDocument', () => {
     // Léa : quatre réservations actives et une annulée
     depot = new DepotReservationsEnMemoire([
       ...['l1', 'l2', 'l3', 'l4'].map((livre) => new Reservation('lea', livre, 'tilleuls')),
-      new Reservation('lea', 'l5', 'tilleuls', 1, false),
+      new Reservation('lea', 'l5', 'tilleuls', 1, 'annulee'),
     ]);
     reserver = new ReserverDocument(depot, new CatalogueEnMemoire());
   });

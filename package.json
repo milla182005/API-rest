@@ -15,8 +15,12 @@
   },
   "dependencies": {
     "@fontsource-variable/bricolage-grotesque": "^5.3.2",
+    "@fontsource-variable/newsreader": "^5.3.1",
+    "@fontsource/anton": "^5.3.1",
+    "@fontsource/caveat-brush": "^5.3.1",
     "@hono/node-server": "^2.1.12",
     "hono": "^4.13.27",
+    "qrcode.react": "^4.2.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router": "^7.18.7"

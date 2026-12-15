@@ -4,8 +4,9 @@ import type { Mediatheque } from '../../shared/types';
 type Props = {
   titre: string;
   onFermer: () => void;
-  onValider: () => Promise<void>;
-  libelleValider: string;
+  /** Sans action à valider, la fenêtre n'a qu'un bouton Fermer. */
+  onValider?: () => Promise<void>;
+  libelleValider?: string;
   danger?: boolean;
   children: ReactNode;
 };
@@ -26,7 +27,7 @@ export function Dialogue({ titre, onFermer, onValider, libelleValider, danger, c
     setEnvoi(true);
     setErreur(null);
     try {
-      await onValider();
+      await onValider?.();
     } catch (err) {
       setErreur((err as Error).message);
       setEnvoi(false);
@@ -52,9 +53,11 @@ export function Dialogue({ titre, onFermer, onValider, libelleValider, danger, c
           <button type="button" className="discret" onClick={() => ref.current!.close()}>
             Fermer
           </button>
-          <button type="submit" className={danger ? 'danger' : undefined} disabled={envoi}>
-            {libelleValider}
-          </button>
+          {onValider && (
+            <button type="submit" className={danger ? 'danger' : undefined} disabled={envoi}>
+              {libelleValider}
+            </button>
+          )}
         </div>
       </form>
     </dialog>

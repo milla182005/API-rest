@@ -29,8 +29,19 @@ export type Livre = {
 /** Un livre du catalogue, avec les exemplaires encore réservables. */
 export type LivreDisponible = Livre & { disponibles: number };
 
+export type StatutReservation = 'active' | 'annulee' | 'retiree';
+
+/** Ce que voit le guichet en présentant un code de retrait. */
+export type Retrait = {
+  livre: Livre;
+  quantite: number;
+  retrait: Mediatheque;
+  statut: StatutReservation;
+};
+
 export type MaReservation = {
   id: string;
+  codeRetrait: string;
   quantite: number;
   livre: Livre;
   retrait: Mediatheque;

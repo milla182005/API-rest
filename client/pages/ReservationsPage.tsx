@@ -3,13 +3,15 @@ import { Link } from 'react-router';
 import type { MaReservation } from '../../shared/types';
 import { Couverture } from '../components/Couverture';
 import { DialogueAnnulation } from '../components/DialogueAnnulation';
+import { DialogueQrCode } from '../components/DialogueQrCode';
 import { DialogueRetrait } from '../components/DialogueRetrait';
 import { Places } from '../components/Places';
 import { usePortail, useTitre } from '../lib/portail';
 
 export function ReservationsPage() {
   useTitre('Mes réservations');
-  const { compte } = usePortail();
+  const { compte, recharger } = usePortail();
+  const [aPresenter, setAPresenter] = useState<MaReservation | null>(null);
   const [aModifier, setAModifier] = useState<MaReservation | null>(null);
   const [aAnnuler, setAAnnuler] = useState<MaReservation | null>(null);
 
@@ -56,6 +58,9 @@ export function ReservationsPage() {
                 </div>
               </dl>
               <div className="boutons">
+                <button type="button" aria-label={`QR code de retrait de ${r.livre.titre}`} onClick={() => setAPresenter(r)}>
+                  QR code de retrait
+                </button>
                 <button
                   type="button"
                   className="discret"
@@ -78,6 +83,15 @@ export function ReservationsPage() {
         ))}
       </ul>
 
+      {aPresenter && (
+        <DialogueQrCode
+          reservation={aPresenter}
+          onFermer={() => {
+            setAPresenter(null);
+            recharger(); // le guichet a pu confirmer le retrait entre-temps
+          }}
+        />
+      )}
       {aModifier && <DialogueRetrait reservation={aModifier} onFermer={() => setAModifier(null)} />}
       {aAnnuler && <DialogueAnnulation reservation={aAnnuler} onFermer={() => setAAnnuler(null)} />}
     </div>

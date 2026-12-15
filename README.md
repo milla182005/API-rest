@@ -7,6 +7,9 @@ plusieurs exemplaires du même livre, dans la limite du stock disponible.
 React + Vite pour le front, Node + Hono pour l'API, en TypeScript. Les données sont fausses
 et en mémoire : elles repartent de zéro à chaque redémarrage du serveur.
 
+Chaque réservation a un QR code de retrait. Au guichet (`/guichet`), on le scanne ou on tape le code,
+puis on confirme la remise des livres.
+
 ## Lancer
 
 Il faut Node 22 ou plus.

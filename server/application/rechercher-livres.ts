@@ -14,7 +14,7 @@ export class RechercherLivres {
     return Promise.all(
       livres.map(async (livre) => ({
         ...livre,
-        disponibles: exemplairesDisponibles(livre.exemplaires, await this.depot.compterExemplairesReserves(livre.id)),
+        disponibles: exemplairesDisponibles(livre.exemplaires, await this.depot.compterExemplairesSortis(livre.id)),
       })),
     );
   }

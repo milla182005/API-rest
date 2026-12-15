@@ -28,14 +28,14 @@ export function RootLayout() {
     <>
       <header className="entete">
         <div className="largeur">
-          <Link to="/" className="marque">
-            Portail des médiathèques
-          </Link>
           <nav aria-label="Navigation principale">
             <NavLink to="/" end>
               Catalogue
             </NavLink>
           </nav>
+          <Link to="/" className="marque">
+            <span>Portail des</span> <span>médiathèques</span>
+          </Link>
           {compte.data && <MenuCompte compte={compte.data} />}
         </div>
       </header>
@@ -51,9 +51,13 @@ export function RootLayout() {
           />
         )}
         {compte.data && mediatheques.data && (
-          <Outlet context={{ compte: compte.data, mediatheques: mediatheques.data, terminer } satisfies Portail} />
+          <Outlet context={{ compte: compte.data, mediatheques: mediatheques.data, terminer, recharger: compte.reload } satisfies Portail} />
         )}
       </main>
+
+      <footer className="largeur">
+        <Link to="/guichet">Espace guichet</Link>
+      </footer>
 
       <div className="confirmation" role="status">
         {message && <p>{message}</p>}

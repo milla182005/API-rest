@@ -5,8 +5,9 @@ import type { Reservation } from '../domain/reservation';
 
 export interface DepotReservations {
   compterActives(usagerId: string): Promise<number>;
-  /** Nombre d'exemplaires de ce livre réservés et actifs, tous usagers confondus */
-  compterExemplairesReserves(documentId: string): Promise<number>;
+  /** Nombre d'exemplaires de ce livre réservés ou emportés, tous usagers confondus */
+  compterExemplairesSortis(documentId: string): Promise<number>;
+  trouverParCode(codeRetrait: string): Promise<Reservation | undefined>;
   listerActives(usagerId: string): Promise<Reservation[]>;
   /** Ajoute la réservation, ou la met à jour si elle existe déjà. */
   enregistrer(reservation: Reservation): Promise<void>;

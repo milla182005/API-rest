@@ -2,6 +2,7 @@ import { serve } from '@hono/node-server';
 import { AnnulerReservation, ChangerRetrait } from './application/gerer-reservation';
 import { RechercherLivres } from './application/rechercher-livres';
 import { ReserverDocument } from './application/reserver-document';
+import { RetirerReservation } from './application/retirer-reservation';
 import { CatalogueEnMemoire } from './infrastructure/catalogue-en-memoire';
 import { DepotReservationsEnMemoire } from './infrastructure/depot-reservations-en-memoire';
 import { reservationsInitiales } from './infrastructure/donnees';
@@ -15,6 +16,7 @@ const app = creerApp({
   depot,
   rechercher: new RechercherLivres(catalogue, depot),
   reserver: new ReserverDocument(depot, catalogue),
+  retirer: new RetirerReservation(depot),
   annuler: new AnnulerReservation(depot),
   changerRetrait: new ChangerRetrait(depot, catalogue),
 });

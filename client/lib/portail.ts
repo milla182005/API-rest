@@ -8,6 +8,7 @@ export type Portail = {
   mediatheques: Mediatheque[];
   /** À appeler après une action réussie : affiche le message et recharge le compte. */
   terminer: (message: string) => void;
+  recharger: () => void;
 };
 
 export const usePortail = () => useOutletContext<Portail>();

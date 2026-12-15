@@ -1,0 +1,126 @@
+/* Livres dessinés : couvertures, tranches et étagère en 3D. */
+
+/* Éraflures communes à toutes les faces */
+.face {
+  --usure: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='360'%3E%3Cfilter id='u'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.22 .035' numOctaves='3' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 .95 0 0 0 -16 5'/%3E%3C/filter%3E%3Crect width='240' height='360' filter='url(%23u)'/%3E%3C/svg%3E");
+  display: block;
+  position: relative;
+  overflow: hidden;
+  background-color: var(--fond-livre);
+  color: var(--encre-livre);
+  container-type: size;
+  text-align: left;
+}
+.face::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--usure);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 22%), inset 0 0 14px rgb(0 0 0 / 35%);
+  opacity: 0.4;
+}
+.face .titre { font-family: var(--police-livre); font-weight: 700; }
+
+/* Couverture : le texte en haut, le motif en bas, jamais l'un sur l'autre */
+.couverture { width: 96px; aspect-ratio: 2 / 3; flex-shrink: 0; align-self: flex-start; }
+.couverture > span { position: absolute; z-index: 1; left: 8cqw; right: 8cqw; }
+.couverture .auteur { top: 7cqw; font-size: 6.5cqw; font-weight: 600; line-height: 1.2; }
+.couverture .titre { top: 25cqw; font-size: var(--corps-couverture); line-height: 1.05; }
+.couverture::before { content: ''; position: absolute; inset: 0; }
+.motif0::before { background: radial-gradient(circle at 70cqw 122cqw, var(--accent-livre) 22cqw, transparent 22.4cqw); }
+.motif1::before { top: auto; height: 42cqw; background: repeating-linear-gradient(var(--accent-livre) 0 4cqw, transparent 4cqw 9cqw); }
+.motif2::before { background: linear-gradient(155deg, transparent 74%, var(--accent-livre) 74.3%); }
+
+/* Le texte reste au-dessus de l'usure */
+.tranche > span { position: relative; z-index: 1; }
+
+/* Tranche */
+.tranche {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3.5cqh;
+  padding: 5cqh 0 4cqh;
+}
+.tranche .titre { flex: 1; font-size: var(--corps-tranche); line-height: 1; white-space: nowrap; writing-mode: vertical-rl; text-orientation: sideways; }
+.tranche .annee { font-size: 3.6cqh; font-weight: 700; line-height: 1; }
+.marque-tranche { width: 56%; height: 5cqh; flex-shrink: 0; background: var(--accent-livre); }
+
+/* Étagère : occupe toute la largeur de l'écran */
+.etagere {
+  --h: 270px;
+  --couv: calc(var(--h) * 2 / 3);
+  --dos: calc(var(--h) * 0.15);
+  --pas: calc(var(--dos) + 14px);
+  --ecart: calc(var(--couv) / 2 - 2px);
+  position: relative;
+  height: calc(var(--h) + 52px);
+  margin-inline: calc(50% - 50vw);
+  overflow: hidden;
+  touch-action: pan-y;
+}
+/* Se tire à la souris ou au doigt ; le défilement vertical de la page reste libre */
+.etagere { cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.etagere .emplacement { cursor: inherit; }
+.en-glisse { cursor: grabbing; }
+.en-glisse .rail { transition: none; }
+
+/* Une seule valeur est animée : la position du rail. La place et la rotation de chaque livre
+   en découlent, donc deux livres ne peuvent pas se croiser, même en cliquant très vite. */
+@property --position {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+.rail {
+  position: absolute;
+  top: 26px;
+  left: 50%;
+  transform: translateX(calc(var(--position) * var(--pas) * -1));
+  transition: --position 0.55s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.emplacement, .emplacement:hover {
+  --cote: clamp(-1, var(--rang) - var(--position), 1);
+  --ferme: max(var(--cote), -1 * var(--cote)); /* 0 : couverture visible, 1 : rangé par la tranche */
+  position: absolute;
+  top: 0;
+  left: calc(var(--rang) * var(--pas) - var(--dos) / 2);
+  width: var(--dos);
+  height: var(--h);
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  transform: translateX(calc(var(--cote) * var(--ecart)));
+  transition: top 0.2s;
+}
+.emplacement:hover:not([aria-current]) { top: -10px; }
+.emplacement[aria-current] { z-index: 1; }
+.volume {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform: perspective(1400px) translateZ(calc(var(--couv) / -2 * var(--ferme)))
+    rotateZ(calc(-4deg * (1 - var(--ferme)))) rotateY(calc(24deg + 66deg * var(--ferme)));
+}
+.volume .face { position: absolute; top: 0; left: 50%; height: 100%; }
+.volume .couverture { width: var(--couv); margin-left: calc(var(--couv) / -2); transform: translateZ(calc(var(--dos) / 2)); }
+.volume .tranche {
+  width: var(--dos);
+  margin-left: calc(var(--dos) / -2);
+  transform: rotateY(-90deg) translateZ(calc(var(--couv) / 2));
+}
+.emplacement:focus-visible { outline: none; }
+.emplacement:focus-visible .face { outline: 3px solid var(--accent); outline-offset: 3px; }
+
+@media (min-width: 760px) {
+  .etagere { --h: clamp(240px, 37vh, 360px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rail, .emplacement, .emplacement:hover { transition: none; }
+}

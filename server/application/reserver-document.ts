@@ -27,10 +27,10 @@ export class ReserverDocument {
     if (!mediatheques.some((m) => m.id === retraitId)) return { accepte: false, raison: 'mediatheque-inconnue' };
 
     const nombre = await this.depot.compterActives(usagerId); // 1. compter
-    const reserves = await this.depot.compterExemplairesReserves(documentId);
+    const sortis = await this.depot.compterExemplairesSortis(documentId);
 
     if (!peutReserver(nombre)) return { accepte: false, raison: 'limite-atteinte' }; // 2. décider
-    const disponibles = exemplairesDisponibles(livre.exemplaires, reserves);
+    const disponibles = exemplairesDisponibles(livre.exemplaires, sortis);
     if (quantite > disponibles) return { accepte: false, raison: 'stock-insuffisant', reste: disponibles };
 
     const reservation = new Reservation(usagerId, documentId, retraitId, quantite);

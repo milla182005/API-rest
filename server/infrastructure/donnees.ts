@@ -73,7 +73,7 @@ export const reservationsInitiales = (): Reservation[] => [
   new Reservation(lea.id, 'l2', 'tilleuls'),
   new Reservation(lea.id, 'l3', 'tilleuls'),
   new Reservation(lea.id, 'l4', 'tilleuls'),
-  new Reservation(lea.id, 'l5', 'tilleuls', 1, false),
+  new Reservation(lea.id, 'l5', 'tilleuls', 1, 'annulee'),
   new Reservation('sam', 'l7', 'gare'),
   new Reservation('sam', 'l11', 'gare', 2),
 ];

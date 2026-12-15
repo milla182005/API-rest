@@ -12,10 +12,14 @@ export class DepotReservationsEnMemoire implements DepotReservations {
     return (await this.listerActives(usagerId)).length;
   }
 
-  async compterExemplairesReserves(documentId: string) {
+  async compterExemplairesSortis(documentId: string) {
     return this.reservations
-      .filter((r) => r.documentId === documentId && r.active)
+      .filter((r) => r.documentId === documentId && r.occupeStock)
       .reduce((total, r) => total + r.quantite, 0);
+  }
+
+  async trouverParCode(codeRetrait: string) {
+    return this.reservations.find((r) => r.codeRetrait === codeRetrait);
   }
 
   async listerActives(usagerId: string) {
