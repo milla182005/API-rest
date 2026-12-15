@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
-import { CATEGORIES, type Livre } from '../../shared/types';
+import { CATEGORIES, type Livre, type LivreDisponible } from '../../shared/types';
 import { Couverture } from '../components/Couverture';
 import { DialogueReservation } from '../components/DialogueReservation';
 import { Erreur } from '../components/Erreur';
@@ -17,7 +17,7 @@ const TRIS: Record<string, { libelle: string; comparer: (a: Livre, b: Livre) => 
 export function CataloguePage() {
   useTitre('Catalogue');
   const { compte, mediatheques } = usePortail();
-  const [choisi, setChoisi] = useState<Livre | null>(null);
+  const [choisi, setChoisi] = useState<LivreDisponible | null>(null);
 
   // Les critères vivent dans l'URL : le bouton retour et le partage de lien fonctionnent.
   const [params, setParams] = useSearchParams();
@@ -34,9 +34,10 @@ export function CataloguePage() {
     setParams(apres, { replace: remplacer, preventScrollReset: true });
   }
 
-  const { data, error, reload } = useApi<Livre[]>(`/api/livres?${new URLSearchParams({ q, categorie, mediatheque })}`);
+  const { data, error, reload } = useApi<LivreDisponible[]>(`/api/livres?${new URLSearchParams({ q, categorie, mediatheque })}`);
   const livres = data && [...data].sort(TRIS[tri].comparer);
-  const dejaReserves = new Set(compte.reservations.map((r) => r.livre.id));
+  const dejaReserves = (livreId: string) =>
+    compte.reservations.filter((r) => r.livre.id === livreId).reduce((total, r) => total + r.quantite, 0);
 
   return (
     <>
@@ -116,15 +117,24 @@ export function CataloguePage() {
                   <p className="doux">
                     {livre.categorie}, à la médiathèque {livre.mediatheque.nom}
                   </p>
-                  {dejaReserves.has(livre.id) ? (
-                    <Link to="/reservations" className="deja">
-                      Déjà réservé
-                    </Link>
-                  ) : (
-                    <button type="button" aria-label={`Réserver ${livre.titre}`} onClick={() => setChoisi(livre)}>
+                  <p className={livre.disponibles > 0 ? 'stock' : 'stock epuise'}>
+                    {livre.disponibles > 0
+                      ? `${livre.disponibles} disponible${livre.disponibles > 1 ? 's' : ''} sur ${livre.exemplaires}`
+                      : 'Aucun exemplaire disponible'}
+                  </p>
+                  <div className="boutons">
+                    <button
+                      type="button"
+                      aria-label={`Réserver ${livre.titre}`}
+                      disabled={livre.disponibles === 0}
+                      onClick={() => setChoisi(livre)}
+                    >
                       Réserver
                     </button>
-                  )}
+                    {dejaReserves(livre.id) > 0 && (
+                      <Link to="/reservations">Vous en avez réservé {dejaReserves(livre.id)}</Link>
+                    )}
+                  </div>
                 </div>
               </li>
             ))}
@@ -132,7 +142,15 @@ export function CataloguePage() {
         </section>
       </div>
 
-      {choisi && <DialogueReservation livre={choisi} onFermer={() => setChoisi(null)} />}
+      {choisi && (
+        <DialogueReservation
+          livre={choisi}
+          onFermer={() => {
+            setChoisi(null);
+            reload(); // le stock a pu changer
+          }}
+        />
+      )}
     </>
   );
 }

@@ -7,6 +7,7 @@ export class Reservation {
     readonly usagerId: string,
     readonly documentId: string,
     private _retraitId: string,
+    readonly quantite = 1,
     private _active = true,
   ) {}
 

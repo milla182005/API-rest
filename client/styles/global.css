@@ -152,8 +152,9 @@ button.discret.danger:hover { background: var(--refus-fond); }
 .livres > li { display: flex; gap: 1rem; padding: 1.25rem 0; border-bottom: 1px solid var(--trait); }
 .infos { flex: 1; min-width: 0; }
 .resume { max-width: 60ch; margin: 0.4rem 0; }
-.livres button, .livres .deja { margin-top: 0.75rem; }
-.deja { display: inline-flex; align-items: center; min-height: 44px; }
+.livres .boutons { align-items: center; column-gap: 1rem; margin-top: 0.75rem; }
+.stock { margin-top: 0.4rem; font-weight: 600; }
+.epuise { color: var(--refus); }
 .vide { display: grid; justify-items: start; gap: 0.75rem; padding: 2rem 0; }
 
 /* Couvertures : une couleur par catégorie */
@@ -219,6 +220,7 @@ dialog {
 dialog::backdrop { background: rgb(18 41 58 / 55%); }
 dialog h2 { font-size: 1.4rem; line-height: 1.2; }
 dialog p { margin: 0.4rem 0 1.1rem; }
+dialog .aide { margin-top: 0.35rem; color: var(--doux); font-size: 0.925rem; }
 dialog .refus { margin: 1rem 0 0; }
 .actions { display: flex; justify-content: flex-end; gap: 0.6rem; margin-top: 1.25rem; }
 

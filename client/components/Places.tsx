@@ -2,7 +2,7 @@ import type { MonCompte } from '../../shared/types';
 
 /** Les places de réservation de l'usager, remplies ou libres. */
 export function Places({ compte }: { compte: MonCompte }) {
-  const prises = compte.reservations.length;
+  const prises = compte.placesPrises;
   const libres = compte.plafond - prises;
 
   return (

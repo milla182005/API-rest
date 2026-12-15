@@ -25,7 +25,7 @@ describe('AnnulerReservation', () => {
     expect(await depot.compterActives('lea')).toBe(4);
 
     const reserver = new ReserverDocument(depot, catalogue);
-    const nouvelle = await reserver.executer({ usagerId: 'lea', documentId: 'l1', retraitId: 'tilleuls' });
+    const nouvelle = await reserver.executer({ usagerId: 'lea', documentId: 'l1', retraitId: 'tilleuls', quantite: 1 });
     expect(nouvelle.accepte).toBe(true);
     expect(await depot.compterActives('lea')).toBe(5);
   });

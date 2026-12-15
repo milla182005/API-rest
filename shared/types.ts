@@ -21,11 +21,17 @@ export type Livre = {
   /** Année de première publication */
   annee: number;
   resume: string;
+  /** Nombre d'exemplaires que possède le réseau */
+  exemplaires: number;
   mediatheque: Mediatheque;
 };
 
+/** Un livre du catalogue, avec les exemplaires encore réservables. */
+export type LivreDisponible = Livre & { disponibles: number };
+
 export type MaReservation = {
   id: string;
+  quantite: number;
   livre: Livre;
   retrait: Mediatheque;
 };
@@ -34,5 +40,7 @@ export type MonCompte = {
   prenom: string;
   mediatheque: Mediatheque;
   plafond: number;
+  /** Places utilisées : chaque exemplaire réservé en prend une */
+  placesPrises: number;
   reservations: MaReservation[];
 };

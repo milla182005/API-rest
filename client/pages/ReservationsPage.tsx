@@ -35,6 +35,10 @@ export function ReservationsPage() {
               <p className="resume">{r.livre.resume}</p>
               <dl>
                 <div>
+                  <dt>Exemplaires</dt>
+                  <dd>{r.quantite}</dd>
+                </div>
+                <div>
                   <dt>À retirer à</dt>
                   <dd>{r.retrait.nom}</dd>
                 </div>

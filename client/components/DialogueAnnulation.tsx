@@ -5,7 +5,7 @@ import { Dialogue } from './Dialogue';
 
 export function DialogueAnnulation({ reservation, onFermer }: { reservation: MaReservation; onFermer: () => void }) {
   const { terminer } = usePortail();
-  const { id, livre } = reservation;
+  const { id, livre, quantite } = reservation;
 
   async function annuler() {
     await api(`/api/reservations/${id}`, { method: 'DELETE' });
@@ -21,7 +21,11 @@ export function DialogueAnnulation({ reservation, onFermer }: { reservation: MaR
       libelleValider="Annuler la réservation"
       danger
     >
-      <p>« {livre.titre} » ne vous sera plus réservé et la place sera libérée.</p>
+      <p>
+        {quantite > 1
+          ? `Les ${quantite} exemplaires de « ${livre.titre} » ne vous seront plus réservés et ${quantite} places seront libérées.`
+          : `« ${livre.titre} » ne vous sera plus réservé et la place sera libérée.`}
+      </p>
     </Dialogue>
   );
 }

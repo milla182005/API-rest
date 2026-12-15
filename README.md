@@ -1,7 +1,8 @@
 # Portail des médiathèques
 
 Réserver un livre d'une autre médiathèque du réseau et le retirer près de chez soi.
-Règle : cinq réservations actives au maximum par usager.
+Règle : cinq réservations actives au maximum par usager. Chaque exemplaire réservé compte pour une,
+et on ne peut pas réserver plus que les exemplaires disponibles.
 
 React + Vite pour le front, Node + Hono pour l'API, en TypeScript. Les données sont fausses
 et en mémoire : elles repartent de zéro à chaque redémarrage du serveur.
