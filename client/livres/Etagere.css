@@ -1,0 +1,58 @@
+/* Étagère : occupe toute la largeur de l'écran */
+.etagere {
+  --h: 270px;
+  --couv: calc(var(--h) * 2 / 3);
+  --dos: calc(var(--h) * 0.15);
+  --pas: calc(var(--dos) + 14px);
+  --ecart: calc(var(--couv) / 2 - 2px);
+  position: relative;
+  height: calc(var(--h) + 52px);
+  margin-inline: calc(50% - 50vw);
+  overflow: hidden;
+  /* Se tire à la souris ou au doigt ; le défilement vertical de la page reste libre */
+  touch-action: pan-y;
+  cursor: grab;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.etagere:active { cursor: grabbing; }
+
+/* Les mouvements du rail et l'ouverture des livres sont calculés dans Etagere.tsx */
+.rail { position: absolute; top: 26px; left: 50%; will-change: transform; }
+.etagere .emplacement {
+  position: absolute;
+  top: 0;
+  left: calc(var(--rang) * var(--pas) - var(--dos) / 2);
+  width: var(--dos);
+  height: var(--h);
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  cursor: inherit;
+  transition: top 0.2s;
+}
+.etagere .emplacement:hover:not([aria-current]) { top: -10px; }
+.emplacement[aria-current] { z-index: 1; }
+.volume { position: absolute; inset: 0; transform-style: preserve-3d; }
+.volume .face { position: absolute; top: 0; left: 50%; height: 100%; }
+.volume .tranche { width: var(--dos); margin-left: calc(var(--dos) / -2); }
+.volume .couverture { display: none; width: var(--couv); margin-left: calc(var(--couv) / -2); transform: translateZ(calc(var(--dos) / 2)); }
+[data-ouvert] .couverture { display: block; }
+[data-ouvert] .tranche { transform: rotateY(-90deg) translateZ(calc(var(--couv) / 2)); }
+.emplacement:focus-visible { outline: none; }
+.emplacement:focus-visible .face { outline: 3px solid var(--accent); outline-offset: 3px; }
+
+/* Flèches : sous l'étagère sur téléphone, posées dessus sur grand écran */
+.vitrine { position: relative; }
+.fleche { position: absolute; z-index: 2; top: calc(100% + 2px); left: 0; display: grid; place-items: center; width: 48px; height: 48px; padding: 0; background: linear-gradient(rgb(20 20 20 / 42%), rgb(20 20 20 / 58%)); }
+.fleche:last-child { left: auto; right: 0; }
+
+@media (min-width: 760px) {
+  .etagere { --h: clamp(240px, 37vh, 360px); }
+  .fleche { top: 50%; translate: 0 -50%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .etagere .emplacement { transition: none; }
+}

@@ -1,0 +1,13 @@
+.reservations > li { display: flex; gap: 1.5rem; padding: 1.75rem 0; border-bottom: 1px solid var(--trait); }
+.reservations > li:first-child { padding-top: 0.25rem; }
+.reservations dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(105px, 1fr)); gap: 0.6rem 1rem; margin: 1rem 0 1.25rem; }
+
+@media (max-width: 599px) {
+  .reservations > li { gap: 1rem; }
+  .reservations .couverture { width: 72px; }
+  .reservations dl { grid-template-columns: 1fr 1fr; }
+}
+
+@media (min-width: 600px) {
+  .reservations .couverture { width: 140px; }
+}

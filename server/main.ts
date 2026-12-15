@@ -1,26 +1,30 @@
 import { serve } from '@hono/node-server';
-import { AnnulerReservation, ChangerRetrait } from './application/gerer-reservation';
-import { RechercherLivres } from './application/rechercher-livres';
-import { ReserverDocument } from './application/reserver-document';
-import { RetirerReservation } from './application/retirer-reservation';
-import { CatalogueEnMemoire } from './infrastructure/catalogue-en-memoire';
-import { DepotReservationsEnMemoire } from './infrastructure/depot-reservations-en-memoire';
-import { reservationsInitiales } from './infrastructure/donnees';
-import { creerApp } from './infrastructure/routes';
+import { composer } from './composition';
+import { journalDepuisEnvironnement } from './infrastructure/journal/journal';
 
-// Le seul endroit qui choisit les adapters. Passer à PostgreSQL = changer ces lignes.
-const catalogue = new CatalogueEnMemoire();
-const depot = new DepotReservationsEnMemoire(reservationsInitiales());
-const app = creerApp({
-  catalogue,
-  depot,
-  rechercher: new RechercherLivres(catalogue, depot),
-  reserver: new ReserverDocument(depot, catalogue),
-  retirer: new RetirerReservation(depot),
-  annuler: new AnnulerReservation(depot),
-  changerRetrait: new ChangerRetrait(depot, catalogue),
+const PORT = 3001;
+const journal = journalDepuisEnvironnement(process.env);
+
+// Sans connexion des usagers, l'API ne répond qu'à cet ordinateur, pas au reste du réseau.
+const serveur = serve({ fetch: composer(journal).fetch, hostname: '127.0.0.1', port: PORT }, () =>
+  journal.info('API prête', { adresse: `http://localhost:${PORT}/api` }),
+);
+
+serveur.on('error', (erreur: NodeJS.ErrnoException) => {
+  if (erreur.code === 'EADDRINUSE') journal.error(`Port ${PORT} déjà pris : l'API tourne sans doute dans un autre terminal`);
+  else journal.error("L'API n'a pas démarré", { erreur });
+  process.exit(1);
 });
 
-serve({ fetch: app.fetch, port: 3001 }, ({ port }) =>
-  console.log(`API prête sur http://localhost:${port}/api`),
-);
+// Après une erreur non rattrapée, l'état n'est plus sûr : on la note et on s'arrête.
+process.on('uncaughtException', (erreur) => {
+  journal.error('Erreur non rattrapée', { erreur });
+  process.exit(1);
+});
+
+for (const signal of ['SIGINT', 'SIGTERM'] as const) {
+  process.on(signal, () => {
+    journal.info('Arrêt', { signal });
+    process.exit(0);
+  });
+}

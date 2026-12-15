@@ -1,0 +1,5 @@
+.places { display: grid; gap: 0.9rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--trait); }
+.places strong { display: block; font-family: var(--serif); font-size: 1.6rem; font-weight: 400; line-height: 1.3; }
+.cases { display: flex; gap: 6px; }
+.cases span { flex: 1; height: 14px; border: 1px solid var(--bord); border-radius: 7px; background: var(--creux); }
+.cases .prise { border-color: var(--accent); background: var(--accent); }

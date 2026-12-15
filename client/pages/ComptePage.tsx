@@ -1,6 +1,8 @@
 import { Link } from 'react-router';
-import { Places } from '../components/Places';
 import { usePortail, useTitre } from '../lib/portail';
+import { Places } from '../reservations/Places';
+import { Infos } from '../ui/Infos';
+import './ComptePage.css';
 
 export function ComptePage() {
   useTitre('Mon compte');
@@ -9,16 +11,13 @@ export function ComptePage() {
   return (
     <div className="colonne">
       <h1>Mon compte</h1>
-      <dl className="fiche">
-        <div>
-          <dt>Prénom</dt>
-          <dd>{compte.prenom}</dd>
-        </div>
-        <div>
-          <dt>Médiathèque près de chez vous</dt>
-          <dd>{compte.mediatheque.nom}</dd>
-        </div>
-      </dl>
+      <Infos
+        className="fiche"
+        lignes={[
+          ['Prénom', compte.prenom],
+          ['Médiathèque près de chez vous', compte.mediatheque.nom],
+        ]}
+      />
       <h2>Réservations</h2>
       <Places compte={compte} />
       <Link to="/reservations">Voir mes réservations</Link>

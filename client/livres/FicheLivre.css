@@ -1,0 +1,13 @@
+.en-avant { padding-inline: 52px; }
+.details { display: grid; justify-items: center; gap: 0.35rem; text-align: center; }
+.details h2 { font-size: clamp(1.7rem, 1.4rem + 1.2vw, 2.3rem); text-wrap: balance; }
+.details .auteur { color: var(--accent); font-weight: 600; }
+.details .boutons { align-items: center; justify-content: center; column-gap: 1.1rem; margin: 0.4rem 0; }
+
+.avis { display: grid; justify-items: center; }
+.avis p { color: var(--doux); font-size: 0.925rem; }
+.avis strong { color: var(--encre); }
+
+@media (min-width: 760px) {
+  .en-avant { padding: 0; }
+}

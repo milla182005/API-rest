@@ -23,18 +23,35 @@ export function useApi<T>(path: string) {
   const [version, setVersion] = useState(0);
 
   useEffect(() => {
-    let annule = false;
-    api<T>(path)
+    const requete = new AbortController(); // une réponse en retard ne doit pas remplacer la suivante
+    api<T>(path, { signal: requete.signal })
       .then((d) => {
-        if (annule) return;
+        if (requete.signal.aborted) return;
         setData(d);
         setError(null);
       })
-      .catch((e: Error) => !annule && setError(e.message));
-    return () => {
-      annule = true;
-    };
+      .catch((e: Error) => !requete.signal.aborted && setError(e.message));
+    return () => requete.abort();
   }, [path, version]);
 
   return { data, error, reload: () => setVersion((v) => v + 1) };
+}
+
+/** Lance une action (réserver, noter…) et suit son état : en cours, ou refusée par le serveur. */
+export function useAction() {
+  const [enCours, setEnCours] = useState(false);
+  const [erreur, setErreur] = useState<string | null>(null);
+
+  async function lancer(action: () => Promise<void>) {
+    setEnCours(true);
+    setErreur(null);
+    try {
+      await action();
+    } catch (err) {
+      setErreur((err as Error).message);
+    }
+    setEnCours(false);
+  }
+
+  return { lancer, enCours, erreur };
 }

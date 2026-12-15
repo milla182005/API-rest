@@ -26,8 +26,13 @@ export type Livre = {
   mediatheque: Mediatheque;
 };
 
-/** Un livre du catalogue, avec les exemplaires encore réservables. */
-export type LivreDisponible = Livre & { disponibles: number };
+export const NOTE_MAX = 5;
+
+/** Les notes d'un livre, en étoiles. La moyenne vaut 0 tant que personne n'a noté. */
+export type Avis = { moyenne: number; nombre: number; maNote: number | null };
+
+/** Un livre du catalogue, avec les exemplaires encore réservables et les avis. */
+export type LivreDisponible = Livre & { disponibles: number; avis: Avis };
 
 export type StatutReservation = 'active' | 'annulee' | 'retiree';
 

@@ -38,16 +38,24 @@ export class Reservation {
   }
 
   changerRetrait(retraitId: string) {
+    this.exigerActive();
     this._retraitId = retraitId;
   }
 
   /** La fiche reste identifiable, mais ne compte plus dans la limite. */
   annuler() {
+    this.exigerActive();
     this._statut = 'annulee';
   }
 
   /** L'usager est reparti avec les livres. */
   retirer() {
+    this.exigerActive();
     this._statut = 'retiree';
+  }
+
+  /** Annulée ou retirée, une réservation ne change plus. */
+  private exigerActive() {
+    if (!this.active) throw new Error(`Réservation ${this._statut} : elle ne peut plus changer.`);
   }
 }

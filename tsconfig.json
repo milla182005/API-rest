@@ -13,5 +13,5 @@
     "noUnusedLocals": true,
     "noUnusedParameters": true
   },
-  "include": ["client", "server", "shared", "vite.config.ts", "vitest.config.ts"]
+  "include": ["e2e", "client", "server", "shared", "*.ts"]
 }

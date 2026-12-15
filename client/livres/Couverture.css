@@ -1,0 +1,47 @@
+/* Livres dessinés : couverture et tranche. Les couleurs viennent de apparence.ts. */
+
+/* Éraflures communes à toutes les faces */
+.face {
+  --usure: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='360'%3E%3Cfilter id='u'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.22 .035' numOctaves='3' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 .95 0 0 0 -16 5'/%3E%3C/filter%3E%3Crect width='240' height='360' filter='url(%23u)'/%3E%3C/svg%3E");
+  display: block;
+  position: relative;
+  overflow: hidden;
+  background-color: var(--fond-livre);
+  color: var(--encre-livre);
+  container-type: size;
+  text-align: left;
+}
+.face::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--usure);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 22%), inset 0 0 14px rgb(0 0 0 / 35%);
+  opacity: 0.4;
+}
+.face .titre { font-family: var(--police-livre); font-weight: 700; }
+
+/* Couverture : le texte en haut, le motif en bas, jamais l'un sur l'autre */
+.couverture { width: 96px; aspect-ratio: 2 / 3; flex-shrink: 0; align-self: flex-start; }
+.couverture > span { position: absolute; z-index: 1; left: 8cqw; right: 8cqw; }
+.couverture .auteur { top: 7cqw; font-size: 6.5cqw; font-weight: 600; line-height: 1.2; }
+.couverture .titre { top: 25cqw; font-size: var(--corps-couverture); line-height: 1.05; }
+.couverture::before { content: ''; position: absolute; inset: 0; }
+.motif0::before { background: radial-gradient(circle at 70cqw 122cqw, var(--accent-livre) 22cqw, transparent 22.4cqw); }
+.motif1::before { top: auto; height: 42cqw; background: repeating-linear-gradient(var(--accent-livre) 0 4cqw, transparent 4cqw 9cqw); }
+.motif2::before { background: linear-gradient(155deg, transparent 74%, var(--accent-livre) 74.3%); }
+
+/* Le texte reste au-dessus de l'usure */
+.tranche > span { position: relative; z-index: 1; }
+
+/* Tranche */
+.tranche {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3.5cqh;
+  padding: 5cqh 0 4cqh;
+}
+.tranche .titre { flex: 1; font-size: var(--corps-tranche); line-height: 1; white-space: nowrap; writing-mode: vertical-rl; text-orientation: sideways; }
+.tranche .annee { font-size: 3.6cqh; font-weight: 700; line-height: 1; }
+.marque-tranche { width: 56%; height: 5cqh; flex-shrink: 0; background: var(--accent-livre); }

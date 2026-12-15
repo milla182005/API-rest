@@ -1,0 +1,7 @@
+.champ-compteur { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.2rem; }
+.champ-compteur p { margin: 0; }
+.champ-compteur .libelle { font-weight: 600; }
+.compteur { display: flex; align-items: center; border: 1px solid var(--bord); border-radius: 99px; background: var(--creux); }
+.compteur button { display: grid; place-items: center; width: 44px; padding: 0; background: var(--verre); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.compteur button:hover:enabled { background: var(--verre-vif); }
+.compteur output { min-width: 2.25rem; font-size: 1.15rem; font-weight: 700; text-align: center; font-variant-numeric: tabular-nums; }

@@ -1,4 +1,4 @@
-import type { Catalogue, DepotReservations } from './ports';
+import type { Catalogue, DepotReservations, Transaction } from './ports';
 
 export type ResultatGestion = { ok: true } | { ok: false; raison: 'reservation-inconnue' | 'mediatheque-inconnue' };
 
@@ -8,15 +8,20 @@ async function trouverActive(depot: DepotReservations, usagerId: string, reserva
 }
 
 export class AnnulerReservation {
-  constructor(private readonly depot: DepotReservations) {}
+  constructor(
+    private readonly depot: DepotReservations,
+    private readonly transaction: Transaction,
+  ) {}
 
-  async executer(demande: { usagerId: string; reservationId: string }): Promise<ResultatGestion> {
-    const reservation = await trouverActive(this.depot, demande.usagerId, demande.reservationId);
-    if (!reservation) return { ok: false, raison: 'reservation-inconnue' };
+  executer(demande: { usagerId: string; reservationId: string }): Promise<ResultatGestion> {
+    return this.transaction.executer(async () => {
+      const reservation = await trouverActive(this.depot, demande.usagerId, demande.reservationId);
+      if (!reservation) return { ok: false, raison: 'reservation-inconnue' };
 
-    reservation.annuler();
-    await this.depot.enregistrer(reservation);
-    return { ok: true };
+      reservation.annuler();
+      await this.depot.enregistrer(reservation);
+      return { ok: true };
+    });
   }
 }
 
@@ -24,17 +29,20 @@ export class ChangerRetrait {
   constructor(
     private readonly depot: DepotReservations,
     private readonly catalogue: Catalogue,
+    private readonly transaction: Transaction,
   ) {}
 
-  async executer(demande: { usagerId: string; reservationId: string; retraitId: string }): Promise<ResultatGestion> {
-    const reservation = await trouverActive(this.depot, demande.usagerId, demande.reservationId);
-    if (!reservation) return { ok: false, raison: 'reservation-inconnue' };
+  executer(demande: { usagerId: string; reservationId: string; retraitId: string }): Promise<ResultatGestion> {
+    return this.transaction.executer(async () => {
+      const reservation = await trouverActive(this.depot, demande.usagerId, demande.reservationId);
+      if (!reservation) return { ok: false, raison: 'reservation-inconnue' };
 
-    const mediatheques = await this.catalogue.listerMediatheques();
-    if (!mediatheques.some((m) => m.id === demande.retraitId)) return { ok: false, raison: 'mediatheque-inconnue' };
+      const mediatheques = await this.catalogue.listerMediatheques();
+      if (!mediatheques.some((m) => m.id === demande.retraitId)) return { ok: false, raison: 'mediatheque-inconnue' };
 
-    reservation.changerRetrait(demande.retraitId);
-    await this.depot.enregistrer(reservation);
-    return { ok: true };
+      reservation.changerRetrait(demande.retraitId);
+      await this.depot.enregistrer(reservation);
+      return { ok: true };
+    });
   }
 }

@@ -5,9 +5,14 @@ import '@fontsource-variable/bricolage-grotesque';
 import '@fontsource-variable/newsreader';
 import '@fontsource/anton';
 import '@fontsource/caveat-brush';
-import './styles/global.css';
-import './styles/livres.css';
-import { router } from './router';
+import './styles/variables.css';
+import './styles/base.css';
+import { router } from './app/router';
+import { signaler } from './lib/signaler';
+
+// Erreurs hors de l'affichage, que PageErreur ne voit pas
+window.addEventListener('error', (e) => signaler(e.error ?? e.message));
+window.addEventListener('unhandledrejection', (e) => signaler(e.reason));
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

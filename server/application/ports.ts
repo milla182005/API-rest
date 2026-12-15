@@ -1,16 +1,40 @@
-import type { Livre, Mediatheque } from '../../shared/types';
+import type { Avis, Livre, Mediatheque } from '../../shared/types';
 import type { Reservation } from '../domain/reservation';
 
 // Ports sortants : ce dont l'application a besoin, sans savoir d'où ça vient.
 
 export interface DepotReservations {
   compterActives(usagerId: string): Promise<number>;
-  /** Nombre d'exemplaires de ce livre réservés ou emportés, tous usagers confondus */
-  compterExemplairesSortis(documentId: string): Promise<number>;
+  /** Exemplaires réservés ou emportés de ces livres, tous usagers confondus (absent = aucun). En une seule requête. */
+  compterExemplairesSortis(documentIds: string[]): Promise<Map<string, number>>;
   trouverParCode(codeRetrait: string): Promise<Reservation | undefined>;
   listerActives(usagerId: string): Promise<Reservation[]>;
   /** Ajoute la réservation, ou la met à jour si elle existe déjà. */
   enregistrer(reservation: Reservation): Promise<void>;
+}
+
+export type Note = { usagerId: string; documentId: string; etoiles: number };
+
+export interface DepotNotes {
+  /** Remplace la note que cet usager avait déjà donnée à ce livre. */
+  enregistrer(note: Note): Promise<void>;
+  /** Avis sur ces livres, vus par cet usager (absent = aucune note). En une seule requête. */
+  resumer(documentIds: string[], usagerId: string): Promise<Map<string, Avis>>;
+}
+
+/** Exécute un travail sans qu'un autre s'intercale entre ses lectures et ses écritures. */
+export interface Transaction {
+  executer<T>(travail: () => Promise<T>): Promise<T>;
+}
+
+export type Details = Record<string, unknown>;
+
+/** Trace ce qui se passe pour comprendre après coup. Un événement se lit seul, les détails servent à filtrer. */
+export interface Journal {
+  debug(evenement: string, details?: Details): void;
+  info(evenement: string, details?: Details): void;
+  warn(evenement: string, details?: Details): void;
+  error(evenement: string, details?: Details): void;
 }
 
 /** Chaque critère absent ou vide laisse tout passer. */

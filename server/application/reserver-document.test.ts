@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { Reservation } from '../domain/reservation';
-import { CatalogueEnMemoire } from '../infrastructure/catalogue-en-memoire';
-import { DepotReservationsEnMemoire } from '../infrastructure/depot-reservations-en-memoire';
+import { CatalogueEnMemoire } from '../infrastructure/memoire/catalogue-en-memoire';
+import { DepotReservationsEnMemoire } from '../infrastructure/memoire/depot-reservations-en-memoire';
+import { TransactionEnMemoire } from '../infrastructure/memoire/transaction-en-memoire';
 import { ReserverDocument } from './reserver-document';
 
 describe('ReserverDocument', () => {
@@ -14,7 +15,7 @@ describe('ReserverDocument', () => {
       ...['l1', 'l2', 'l3', 'l4'].map((livre) => new Reservation('lea', livre, 'tilleuls')),
       new Reservation('lea', 'l5', 'tilleuls', 1, 'annulee'),
     ]);
-    reserver = new ReserverDocument(depot, new CatalogueEnMemoire());
+    reserver = new ReserverDocument(depot, new CatalogueEnMemoire(), new TransactionEnMemoire());
   });
 
   it('accepte le premier livre de Léa, puis refuse le second', async () => {
@@ -41,7 +42,7 @@ describe('ReserverDocument', () => {
 
   it('accepte deux réservations du même livre, chacune comptant pour une quelle que soit la quantité', async () => {
     const vide = new DepotReservationsEnMemoire();
-    const cas = new ReserverDocument(vide, new CatalogueEnMemoire());
+    const cas = new ReserverDocument(vide, new CatalogueEnMemoire(), new TransactionEnMemoire());
     const demande = { usagerId: 'lea', documentId: 'l9', retraitId: 'tilleuls' }; // 5 exemplaires
 
     expect((await cas.executer({ ...demande, quantite: 4 })).accepte).toBe(true);
@@ -52,7 +53,7 @@ describe('ReserverDocument', () => {
 
   it('refuse plus que le stock, en comptant les réservations des autres', async () => {
     const autres = new DepotReservationsEnMemoire([new Reservation('sam', 'l3', 'gare')]); // 2 exemplaires
-    const cas = new ReserverDocument(autres, new CatalogueEnMemoire());
+    const cas = new ReserverDocument(autres, new CatalogueEnMemoire(), new TransactionEnMemoire());
     const demande = { usagerId: 'lea', documentId: 'l3', retraitId: 'tilleuls' };
 
     expect(await cas.executer({ ...demande, quantite: 2 })).toEqual({ accepte: false, raison: 'stock-insuffisant', reste: 1 });
@@ -62,5 +63,19 @@ describe('ReserverDocument', () => {
   it.each([0, -1, 1.5, Number.NaN])('refuse la quantité %s', async (quantite) => {
     const resultat = await reserver.executer({ usagerId: 'lea', documentId: 'l6', retraitId: 'tilleuls', quantite });
     expect(resultat).toEqual({ accepte: false, raison: 'quantite-invalide' });
+  });
+
+  it('tient la limite et le stock quand les demandes arrivent en même temps', async () => {
+    const demandes = ['l6', 'l7', 'l8', 'l9'].map((documentId) =>
+      reserver.executer({ usagerId: 'lea', documentId, retraitId: 'tilleuls', quantite: 1 }),
+    );
+    expect((await Promise.all(demandes)).filter((r) => r.accepte)).toHaveLength(1);
+    expect(await depot.compterActives('lea')).toBe(5);
+
+    const { exemplaires } = (await new CatalogueEnMemoire().trouverLivre('l10'))!;
+    const usagers = Array.from({ length: exemplaires + 3 }, (_, i) =>
+      reserver.executer({ usagerId: `usager-${i}`, documentId: 'l10', retraitId: 'tilleuls', quantite: 1 }),
+    );
+    expect((await Promise.all(usagers)).filter((r) => r.accepte)).toHaveLength(exemplaires);
   });
 });

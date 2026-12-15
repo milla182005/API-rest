@@ -1,0 +1,3 @@
+.fiche-retrait { display: flex; gap: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--trait); }
+.fiche-retrait dl { display: flex; flex-wrap: wrap; gap: 0.6rem 2rem; margin: 1rem 0 1.25rem; }
+.fiche-retrait .refus { margin: 0 0 1rem; }

@@ -1,0 +1,25 @@
+/* Vidéoclub la nuit : fond presque noir, commandes en verre dépoli, un seul rouge vif.
+   Toute couleur ou matière utilisée à plusieurs endroits se déclare ici. */
+:root {
+  color-scheme: dark;
+  --fond: #1f1f1f;
+  --surface: #2a2a2a;
+  --encre: #f4f2ee;
+  --doux: #b3afa8;
+  --trait: #57544f;
+  --accent: #ff5436;
+  --verre: linear-gradient(rgb(255 255 255 / 15%), rgb(255 255 255 / 7%));
+  --verre-vif: linear-gradient(rgb(255 255 255 / 34%), rgb(255 255 255 / 20%));
+  --verre-rouge: linear-gradient(rgb(255 84 54 / 52%), rgb(255 84 54 / 34%));
+  --creux: rgb(0 0 0 / 32%);
+  --bord: rgb(255 255 255 / 26%);
+  --reflet: inset 0 1px 0 rgb(255 255 255 / 30%), inset 0 -1px 0 rgb(255 255 255 / 8%), 0 6px 20px rgb(0 0 0 / 28%);
+  --flou: blur(18px) saturate(170%);
+  --etoile: #f2c230;
+  --serif: 'Newsreader Variable', Georgia, serif;
+}
+
+/* Sans transparence : mêmes noms, matières pleines. --panneau-plein remplace le fond des fenêtres et menus. */
+@media (prefers-reduced-transparency: reduce) {
+  :root { --verre: #3a3a3a; --verre-vif: #5a5a5a; --verre-rouge: #a8371f; --creux: #161616; --flou: none; --panneau-plein: #333; }
+}

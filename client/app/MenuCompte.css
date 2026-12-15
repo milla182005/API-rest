@@ -1,0 +1,35 @@
+.menu-compte { position: relative; align-self: center; justify-self: end; }
+.menu-compte > button {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0 0.9rem 0 0.45rem;
+  background: var(--verre);
+}
+.initiale { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--accent); color: #1a1a1a; }
+.menu-compte ul {
+  position: absolute;
+  z-index: 10;
+  top: calc(100% + 6px);
+  right: 0;
+  width: 260px;
+  padding: 6px;
+  border-radius: 24px;
+  background: var(--panneau-plein, linear-gradient(rgb(70 70 70 / 72%), rgb(40 40 40 / 78%)));
+}
+.menu-compte li a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 46px;
+  padding: 0 0.9rem;
+  border-radius: 18px;
+  text-decoration: none;
+}
+.menu-compte li span { color: #d6d2cb; font-size: 0.925rem; font-weight: 400; }
+.menu-compte li a:hover { color: inherit; background: rgb(255 255 255 / 14%); }
+.menu-compte li a.active { background: rgb(255 255 255 / 20%); }
+
+@media (max-width: 599px) {
+  .menu-compte > button { gap: 0.4rem; padding-right: 0.7rem; font-size: 0.925rem; }
+}

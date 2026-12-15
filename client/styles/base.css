@@ -1,0 +1,93 @@
+/* Styles des balises, puis classes utilisables partout. Le style propre à un composant est à côté de lui. */
+
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  margin: 0;
+  overflow-x: clip;
+  background: var(--fond);
+  color: var(--encre);
+  font: 1rem/1.5 'Bricolage Grotesque Variable', system-ui, sans-serif;
+}
+h1, h2, p, ul, dl, dd { margin: 0; padding: 0; }
+ul { list-style: none; }
+h1, h2 { font-family: var(--serif); font-weight: 400; line-height: 1.15; }
+h1 { font-size: clamp(2rem, 1.6rem + 1.8vw, 2.9rem); }
+h2 { font-size: 1.6rem; }
+a { color: inherit; font-weight: 600; text-underline-offset: 3px; }
+a:hover { color: var(--accent); }
+dt { color: var(--doux); font-size: 0.925rem; }
+dd { font-weight: 600; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* Formulaires */
+label { display: block; margin-bottom: 0.3rem; color: var(--doux); font-size: 0.925rem; }
+input, select {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 1.1rem;
+  border: 1px solid var(--bord);
+  border-radius: 22px;
+  background: var(--creux);
+  box-shadow: inset 0 1px 4px rgb(0 0 0 / 35%);
+  color: var(--encre);
+  font: inherit;
+}
+select {
+  padding-right: 2.4rem;
+  appearance: none;
+  background: var(--creux) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23f4f2ee' stroke-width='2'%3E%3Cpath d='m1 1 5 5 5-5'/%3E%3C/svg%3E") no-repeat right 1rem center;
+  text-overflow: ellipsis;
+}
+option { background: var(--surface); }
+
+/* Matière : .verre pour une surface en verre dépoli ; les boutons le sont d'office */
+.verre, button {
+  border: 1px solid var(--bord);
+  box-shadow: var(--reflet);
+  -webkit-backdrop-filter: var(--flou);
+  backdrop-filter: var(--flou);
+}
+.verre { background: var(--verre); }
+
+/* Boutons : normal, .discret, .danger (se combinent), .nu pour repartir d'un bouton sans matière */
+button {
+  min-height: 44px;
+  padding: 0 1.35rem;
+  border-radius: 99px;
+  background: var(--verre-vif);
+  color: var(--encre);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+button:hover { border-color: rgb(255 255 255 / 55%); }
+button:active { transform: scale(0.97); }
+button:disabled { opacity: 0.45; cursor: default; transform: none; }
+button:disabled:hover { border-color: var(--bord); }
+button.discret { background: var(--verre); }
+button.discret:hover { background: var(--verre-vif); }
+button.danger { background: var(--verre-rouge); }
+button.discret.danger { background: var(--verre); color: #ff9c88; }
+button.discret.danger:hover { background: var(--verre-rouge); color: var(--encre); }
+button.nu { border-color: transparent; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+/* Mise en page */
+.largeur { width: 100%; max-width: 1180px; margin: 0 auto; padding-inline: 1rem; }
+main.largeur { padding-block: 1.5rem 3rem; }
+.colonne { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; max-width: 780px; margin: 1rem auto 0; }
+.colonne > a { justify-self: start; }
+.boutons { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.vide { display: grid; justify-items: center; gap: 1rem; padding: 4rem 0; text-align: center; }
+.infos { flex: 1; min-width: 0; } /* texte à côté d'une couverture */
+
+/* Textes et messages */
+.doux { color: var(--doux); font-size: 0.925rem; }
+.resume { max-width: 56ch; margin: 0.4rem 0; text-wrap: pretty; }
+.statut { font-weight: 600; }
+.alerte { color: #ff8b74; }
+.refus { margin-top: 1rem; padding: 0.75rem 0.9rem; border: 1px solid var(--accent); border-radius: 18px; color: #ffab9a; font-weight: 600; }
+.invisible { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+@media (max-width: 599px) {
+  .boutons button { padding: 0 1rem; }
+}
