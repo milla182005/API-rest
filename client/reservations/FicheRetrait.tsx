@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { Retrait } from '../../shared/types';
 import { api, useAction, useApi } from '../lib/api';
 import { usePortail } from '../lib/portail';
@@ -12,37 +13,43 @@ export function FicheRetrait({ code }: { code: string }) {
   const { terminer } = usePortail();
   const { data, error, reload } = useApi<Retrait>(`/api/retraits/${code}`);
   const { lancer, enCours, erreur } = useAction();
+  const [remise, setRemise] = useState<Retrait | null>(null);
+  const fiche = remise ?? data;
 
-  async function confirmer() {
-    await lancer(async () => {
-      await api(`/api/retraits/${code}`, { method: 'POST' });
+  const confirmer = () =>
+    lancer(async () => {
+      try {
+        setRemise(await api<Retrait>(`/api/retraits/${code}`, { method: 'POST' }));
+      } catch (refus) {
+        reload(); // le statut affiché n'était plus le bon
+        throw refus;
+      }
       terminer('Retrait confirmé.');
     });
-    reload(); // même refusé, le statut affiché doit être le bon
-  }
 
-  if (!data) return error && <Erreur message={error} />;
+  if (!fiche) return error && <Erreur message={error} onReessayer={reload} />;
 
   return (
     <section className="fiche-retrait" aria-label="Réservation trouvée">
-      <Couverture livre={data.livre} />
+      <Couverture livre={fiche.livre} />
       <div className="infos">
-        <h2>{data.livre.titre}</h2>
-        <p>{data.livre.auteur}</p>
+        <h2>{fiche.livre.titre}</h2>
+        <p>{fiche.livre.auteur}</p>
         <Infos
           lignes={[
-            ['À remettre', pluriel(data.quantite, 'exemplaire')],
-            ['Lieu de retrait', data.retrait.nom],
+            ['À remettre', pluriel(fiche.quantite, 'exemplaire')],
+            ['Lieu de retrait', fiche.retrait.nom],
           ]}
         />
         {erreur && <Erreur message={erreur} />}
-        {data.statut === 'active' && (
+        {error && !remise && <Erreur message={error} onReessayer={reload} />}
+        {fiche.statut === 'active' && (
           <button type="button" disabled={enCours} onClick={confirmer}>
             Confirmer le retrait
           </button>
         )}
-        {data.statut === 'retiree' && <p className="statut">Livres remis. Ce code ne peut plus servir.</p>}
-        {data.statut === 'annulee' && <p className="statut alerte">Réservation annulée, ne rien remettre.</p>}
+        {fiche.statut === 'retiree' && <p className="statut">Livres remis. Ce code ne peut plus servir.</p>}
+        {fiche.statut === 'annulee' && <p className="statut alerte">Réservation annulée, ne rien remettre.</p>}
       </div>
     </section>
   );

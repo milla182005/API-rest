@@ -1,22 +1,16 @@
 import { NOTE_MAX, type LivreDisponible } from '../../shared/types';
-import { api, useAction } from '../lib/api';
+import { useAction } from '../lib/api';
 import { Erreur } from '../ui/Erreur';
 import { Etoiles } from '../ui/Etoiles';
 
 /** Note moyenne du livre ; cliquer sur une étoile donne ou change sa propre note. */
-export function AvisLivre({ livre, onNote }: { livre: LivreDisponible; onNote: () => void }) {
+export function AvisLivre({ livre, onNoter }: { livre: LivreDisponible; onNoter: (etoiles: number) => Promise<void> }) {
   const { moyenne, nombre, maNote } = livre.avis;
   const { lancer, erreur } = useAction();
 
-  const noter = (etoiles: number) =>
-    lancer(async () => {
-      await api(`/api/livres/${livre.id}/note`, { method: 'PUT', body: JSON.stringify({ etoiles }) });
-      onNote();
-    });
-
   return (
     <div className="avis">
-      <Etoiles maximum={NOTE_MAX} valeur={moyenne} choix={maNote} onChoisir={noter} />
+      <Etoiles maximum={NOTE_MAX} valeur={moyenne} choix={maNote} onChoisir={(etoiles) => lancer(() => onNoter(etoiles))} />
       <p>
         {nombre > 0 ? (
           <>

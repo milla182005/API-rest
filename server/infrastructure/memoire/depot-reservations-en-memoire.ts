@@ -1,11 +1,12 @@
 import type { DepotReservations } from '../../application/ports';
-import type { Reservation } from '../../domain/reservation';
+import { Reservation, type EtatReservation } from '../../domain/reservation';
 
+/** Range des copies, comme le ferait une base : modifier une réservation sans l'enregistrer ne change rien ici. */
 export class DepotReservationsEnMemoire implements DepotReservations {
-  private readonly reservations: Reservation[];
+  private etats = new Map<string, EtatReservation>();
 
   constructor(initiales: Reservation[] = []) {
-    this.reservations = [...initiales];
+    initiales.forEach((r) => this.etats.set(r.id, r.etat));
   }
 
   async compterActives(usagerId: string) {
@@ -14,7 +15,7 @@ export class DepotReservationsEnMemoire implements DepotReservations {
 
   async compterExemplairesSortis(documentIds: string[]) {
     const totaux = new Map(documentIds.map((id) => [id, 0]));
-    for (const r of this.reservations) {
+    for (const r of this.toutes()) {
       const total = totaux.get(r.documentId);
       if (total !== undefined && r.occupeStock) totaux.set(r.documentId, total + r.quantite);
     }
@@ -22,16 +23,27 @@ export class DepotReservationsEnMemoire implements DepotReservations {
   }
 
   async trouverParCode(codeRetrait: string) {
-    return this.reservations.find((r) => r.codeRetrait === codeRetrait);
+    return this.toutes().find((r) => r.codeRetrait === codeRetrait);
   }
 
   async listerActives(usagerId: string) {
-    return this.reservations.filter((r) => r.usagerId === usagerId && r.active);
+    return this.toutes().filter((r) => r.usagerId === usagerId && r.active);
   }
 
   async enregistrer(reservation: Reservation) {
-    const index = this.reservations.findIndex((r) => r.id === reservation.id);
-    if (index === -1) this.reservations.push(reservation);
-    else this.reservations[index] = reservation;
+    this.etats.set(reservation.id, reservation.etat);
+  }
+
+  /** Pour TransactionEnMemoire : travailler sur une copie, puis la garder si tout s'est bien passé. */
+  copier() {
+    return new DepotReservationsEnMemoire(this.toutes());
+  }
+
+  remplacerPar(copie: DepotReservationsEnMemoire) {
+    this.etats = copie.etats;
+  }
+
+  private toutes() {
+    return [...this.etats.values()].map((etat) => Reservation.restaurer(etat));
   }
 }

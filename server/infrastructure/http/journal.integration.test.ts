@@ -52,8 +52,8 @@ it('laisse les simples lectures de côté au niveau normal', async () => {
 
 it("sur une panne, garde la pile dans le journal et ne donne qu'une référence à l'usager", async () => {
   const { lignes, journal } = journalLu();
-  const catalogue = { listerMediatheques: () => Promise.reject(new Error('base coupée')) };
-  const app = creerApp({ journal, usager: { id: 'lea' }, catalogue } as unknown as Dependances);
+  const mediatheques = { executer: () => Promise.reject(new Error('base coupée')) };
+  const app = creerApp({ journal, usager: { id: 'lea' }, mediatheques } as unknown as Dependances);
 
   const res = await app.request('/api/mediatheques');
   expect(res.status).toBe(500);
@@ -68,6 +68,8 @@ it('note un plantage du site, borné, et refuse un signalement vide ou énorme',
 
   expect(await signaler({ message: 'x'.repeat(1000), page: '/compte' })).toBe(200);
   expect(lignes[0]).toMatchObject({ niveau: 'error', evenement: 'plantage du site', page: '/compte', message: 'x'.repeat(300) });
+  await signaler({ message: 'échec sur /guichet/ABCDEFGH', page: '/guichet/ABCDEFGH', pile: 'at http://localhost/api/retraits/ABCDEFGH:1:2' });
+  expect(JSON.stringify(lignes)).not.toContain('ABCDEFGH');
   expect(await signaler({})).toBe(400);
   expect(await signaler({ message: 'x'.repeat(20_000) })).toBe(413);
 });

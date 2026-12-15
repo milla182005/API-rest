@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { Reservation } from './reservation';
 
-const nouvelle = (quantite?: number) => new Reservation('lea', 'l1', 'tilleuls', quantite);
+const nouvelle = (quantite = 1) => Reservation.creer({ usagerId: 'lea', documentId: 'l1', retraitId: 'tilleuls', quantite });
 
 describe('Reservation', () => {
-  it('naît active, pour un exemplaire, et occupe le stock', () => {
+  it('naît active et occupe le stock', () => {
     expect(nouvelle()).toMatchObject({ statut: 'active', active: true, occupeStock: true, quantite: 1 });
   });
 
@@ -27,6 +27,19 @@ describe('Reservation', () => {
     expect(() => reservation.retirer()).toThrow();
     expect(() => reservation.changerRetrait('gare')).toThrow();
     expect(reservation).toMatchObject({ statut, retraitId: 'tilleuls' });
+  });
+
+  it.each([0, -1, 1.5, Number.NaN])('ne peut pas naître avec la quantité %s', (quantite) => {
+    expect(() => nouvelle(quantite)).toThrow();
+  });
+
+  it('se relit à l’identique depuis son état, sans nouvel identifiant ni nouveau code', () => {
+    const reservation = nouvelle(2);
+    reservation.changerRetrait('gare');
+    reservation.retirer();
+    const relue = Reservation.restaurer(reservation.etat);
+    expect(relue.etat).toEqual(reservation.etat);
+    expect(relue).toMatchObject({ id: reservation.id, codeRetrait: reservation.codeRetrait, statut: 'retiree', retraitId: 'gare' });
   });
 
   it('a un code de retrait sans caractères ambigus, différent à chaque fois', () => {

@@ -6,13 +6,13 @@ import './FicheLivre.css';
 
 type Props = {
   livre: LivreDisponible;
-  onNote: () => void;
+  onNoter: (etoiles: number) => Promise<void>;
   /** Boutons et liens placés sous le stock */
   actions: ReactNode;
 };
 
 /** Détails du livre mis en avant sous l'étagère. */
-export function FicheLivre({ livre, onNote, actions }: Props) {
+export function FicheLivre({ livre, onNoter, actions }: Props) {
   return (
     <section className="en-avant" aria-label="Livre choisi">
       <div className="details">
@@ -22,7 +22,7 @@ export function FicheLivre({ livre, onNote, actions }: Props) {
             {livre.auteur}, {livre.annee}
           </p>
         </div>
-        <AvisLivre key={livre.id} livre={livre} onNote={onNote} />
+        <AvisLivre key={livre.id} livre={livre} onNoter={onNoter} />
         <p className={livre.disponibles > 0 ? 'statut' : 'statut alerte'}>
           {livre.disponibles > 0
             ? `${pluriel(livre.disponibles, 'disponible')} sur ${livre.exemplaires}`

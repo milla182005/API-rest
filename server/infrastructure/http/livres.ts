@@ -2,7 +2,7 @@ import { Hono } from 'hono';
 import { LIVRE_INCONNU, lireCorps, type Dependances } from './contexte';
 
 /** Catalogue, notes et liste des médiathèques. */
-export function routesLivres({ usager, catalogue, rechercher, noter }: Dependances) {
+export function routesLivres({ usager, mediatheques, rechercher, noter }: Dependances) {
   const routes = new Hono();
 
   routes.get('/livres', async (c) =>
@@ -27,7 +27,7 @@ export function routesLivres({ usager, catalogue, rechercher, noter }: Dependanc
       : c.json({ error: LIVRE_INCONNU }, 404);
   });
 
-  routes.get('/mediatheques', async (c) => c.json(await catalogue.listerMediatheques()));
+  routes.get('/mediatheques', async (c) => c.json(await mediatheques.executer()));
 
   return routes;
 }

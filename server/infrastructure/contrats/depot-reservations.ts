@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { DepotReservations } from '../../application/ports';
-import { Reservation } from '../../domain/reservation';
+import type { Reservation } from '../../domain/reservation';
+import { reservationExemple } from '../memoire/reservation-exemple';
 
 /**
  * Ce que tout dépôt de réservations doit respecter. Un futur dépôt PostgreSQL passera les mêmes tests :
@@ -8,15 +9,15 @@ import { Reservation } from '../../domain/reservation';
  */
 export function contratDepotReservations(nom: string, creer: (initiales: Reservation[]) => Promise<DepotReservations>) {
   describe(`${nom} respecte le contrat DepotReservations`, () => {
-    const active = new Reservation('lea', 'l1', 'tilleuls', 2);
+    const active = reservationExemple('lea', 'l1', 'tilleuls', 2);
     let depot: DepotReservations;
 
     beforeEach(async () => {
       depot = await creer([
         active,
-        new Reservation('lea', 'l1', 'tilleuls', 1, 'retiree'),
-        new Reservation('lea', 'l1', 'tilleuls', 4, 'annulee'),
-        new Reservation('sam', 'l1', 'gare', 1),
+        reservationExemple('lea', 'l1', 'tilleuls', 1, 'retiree'),
+        reservationExemple('lea', 'l1', 'tilleuls', 4, 'annulee'),
+        reservationExemple('sam', 'l1', 'gare', 1),
       ]);
     });
 
@@ -37,8 +38,17 @@ export function contratDepotReservations(nom: string, creer: (initiales: Reserva
       expect(await depot.trouverParCode('ABCDEFGH')).toBeUndefined();
     });
 
+    it('ne voit une modification qu’une fois enregistrée', async () => {
+      const lue = (await depot.trouverParCode(active.codeRetrait))!;
+      lue.changerRetrait('gare');
+      expect((await depot.trouverParCode(active.codeRetrait))?.retraitId).toBe('tilleuls');
+
+      await depot.enregistrer(lue);
+      expect((await depot.trouverParCode(active.codeRetrait))?.etat).toEqual({ ...active.etat, retraitId: 'gare' });
+    });
+
     it('ajoute une nouvelle réservation, met à jour une existante sans la doubler', async () => {
-      const nouvelle = new Reservation('lea', 'l2', 'tilleuls');
+      const nouvelle = reservationExemple('lea', 'l2', 'tilleuls');
       await depot.enregistrer(nouvelle);
       expect(await depot.compterActives('lea')).toBe(2);
 

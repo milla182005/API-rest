@@ -20,9 +20,11 @@ Ce que le code ne dit pas : décisions, préférences, reste à faire. Chargé a
 
 - Répondre en français, simplement.
 - Code réutilisable, rangé et optimisé : réutiliser une brique avant d'en créer une.
+- **Audit** : toujours en faire quatre, sur tout le projet. Bugs, qualité du code, sécurité, puis un audit indépendant par un agent qui n'a pas écrit le code et ne reçoit pas les conclusions des autres. Croiser et vérifier les résultats avant de les présenter.
 - Travail directement sur `main`. Ne pas commiter ni pousser sans accord.
 
 ## Reste à faire
 
-- Tests manquants (mesure du 15/12/2026 : 93 % des lignes, 82 % des branches) : listes « Trier par » et « Médiathèque » dans le navigateur, réponse du guichet pour une réservation annulée.
+- Jamais essayé : un vrai téléphone, Firefox, Safari, un lecteur d'écran.
+- `server/application` utilise encore les types de `shared/types.ts` (livre, avis) : à séparer si l'API et les cas d'usage évoluent différemment.
 - Connexion des usagers et du personnel, retour d'un livre emporté, vraie base de données.

@@ -71,9 +71,9 @@ Dans PowerShell : `$env:LOG_LEVEL='debug'; npm start`. Les codes de retrait n'y 
 
 Le détail, les conventions et la marche à suivre pour ajouter une fonctionnalité sont dans [CLAUDE.md](CLAUDE.md).
 
-Les dépendances vont toujours vers `domain`. Pour passer à une vraie base, écrire un autre
-`DepotReservations` et une autre `Transaction` dans `infrastructure`, puis les brancher dans
-`composition.ts`.
+Les dépendances vont toujours vers `domain`. Pour passer à une vraie base, écrire dans `infrastructure`
+les quatre adapters `Catalogue`, `DepotReservations`, `DepotNotes` et `Transaction`, leur faire passer les tests
+de `infrastructure/contrats`, puis les brancher dans `composition.ts`. Le domaine et les cas d'usage ne changent pas.
 
 ## Ce qui manque encore
 

@@ -6,7 +6,7 @@ export function signaler(erreur: unknown) {
   fetch('/api/erreurs-site', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ message: message.slice(0, 300), page, pile: stack?.slice(0, 2000) }),
+    body: JSON.stringify({ message: message.slice(0, 300) || 'Erreur sans message', page, pile: stack?.slice(0, 2000) }),
     keepalive: true,
   }).catch(() => {});
 }

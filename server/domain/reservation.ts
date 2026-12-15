@@ -1,22 +1,54 @@
 import { randomInt, randomUUID } from 'node:crypto';
-import type { StatutReservation } from '../../shared/types';
 
 // Sans 0/O ni 1/I/L : le code peut être dicté ou recopié au guichet.
 const ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const genererCode = () => Array.from({ length: 8 }, () => ALPHABET[randomInt(ALPHABET.length)]).join('');
 
-export class Reservation {
-  readonly id = randomUUID();
-  /** Présenté au guichet (QR code) pour récupérer les livres */
-  readonly codeRetrait = genererCode();
+export type StatutReservation = 'active' | 'annulee' | 'retiree';
 
-  constructor(
-    readonly usagerId: string,
-    readonly documentId: string,
-    private _retraitId: string,
-    readonly quantite = 1,
-    private _statut: StatutReservation = 'active',
-  ) {}
+export type DemandeReservation = { usagerId: string; documentId: string; retraitId: string; quantite: number };
+
+/** Tout ce qu'il faut conserver pour retrouver une réservation à l'identique. */
+export type EtatReservation = DemandeReservation & { id: string; codeRetrait: string; statut: StatutReservation };
+
+export const quantiteValide = (quantite: number) => Number.isInteger(quantite) && quantite >= 1;
+
+export class Reservation {
+  readonly id: string;
+  /** Présenté au guichet (QR code) pour récupérer les livres */
+  readonly codeRetrait: string;
+  readonly usagerId: string;
+  readonly documentId: string;
+  readonly quantite: number;
+  private _retraitId: string;
+  private _statut: StatutReservation;
+
+  private constructor(etat: EtatReservation) {
+    this.id = etat.id;
+    this.codeRetrait = etat.codeRetrait;
+    this.usagerId = etat.usagerId;
+    this.documentId = etat.documentId;
+    this.quantite = etat.quantite;
+    this._retraitId = etat.retraitId;
+    this._statut = etat.statut;
+  }
+
+  /** Nouvelle réservation : active, avec son propre identifiant et son propre code. */
+  static creer({ usagerId, documentId, retraitId, quantite }: DemandeReservation) {
+    if (!quantiteValide(quantite)) throw new Error(`Quantité invalide : ${quantite}.`);
+    return new Reservation({ id: randomUUID(), codeRetrait: genererCode(), usagerId, documentId, retraitId, quantite, statut: 'active' });
+  }
+
+  /** Réservation déjà enregistrée, relue telle quelle par un dépôt. */
+  static restaurer(etat: EtatReservation) {
+    return new Reservation(etat);
+  }
+
+  /** Copie à enregistrer : la modifier ne change pas la réservation. */
+  get etat(): EtatReservation {
+    const { id, codeRetrait, usagerId, documentId, retraitId, quantite, statut } = this;
+    return { id, codeRetrait, usagerId, documentId, retraitId, quantite, statut };
+  }
 
   /** Médiathèque où l'usager vient chercher le livre */
   get retraitId() {

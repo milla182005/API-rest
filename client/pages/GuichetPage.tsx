@@ -1,22 +1,26 @@
 import { useState, type FormEvent } from 'react';
-import { useNavigate, useParams } from 'react-router';
+import { useLocation, useNavigate, useParams } from 'react-router';
 import { useTitre } from '../lib/portail';
 import { FicheRetrait } from '../reservations/FicheRetrait';
 import { lireCode } from '../reservations/code-retrait';
+import { Erreur } from '../ui/Erreur';
 import './GuichetPage.css';
 
 export function GuichetPage() {
   useTitre('Retrait des livres');
   const { code } = useParams();
+  const { key } = useLocation(); // change à chaque recherche, même avec le même code
   const naviguer = useNavigate();
   const [saisie, setSaisie] = useState('');
+  const [illisible, setIllisible] = useState(false);
 
   function chercher(e: FormEvent) {
     e.preventDefault();
     const lu = lireCode(saisie);
+    setIllisible(!lu);
     if (!lu) return;
     setSaisie('');
-    naviguer(`/guichet/${lu}`);
+    naviguer(`/guichet/${lu}`, { replace: lu === code });
   }
 
   return (
@@ -40,7 +44,8 @@ export function GuichetPage() {
         </div>
         <button type="submit">Chercher</button>
       </form>
-      {code && <FicheRetrait key={code} code={lireCode(code)} />}
+      {illisible && <Erreur message="Aucun code lisible. Il a huit caractères, par exemple ABCD-2345." />}
+      {code && !illisible && <FicheRetrait key={key} code={lireCode(code)} />}
     </div>
   );
 }

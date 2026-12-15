@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { Link, NavLink, Outlet, ScrollRestoration, useMatch } from 'react-router';
+import { useEffect, useRef, useState } from 'react';
+import { Link, NavLink, Outlet, ScrollRestoration, useLocation, useMatch } from 'react-router';
 import type { Mediatheque, MonCompte } from '../../shared/types';
 import { useApi } from '../lib/api';
 import type { Portail } from '../lib/portail';
@@ -10,19 +10,29 @@ import './RootLayout.css';
 export function RootLayout() {
   const compte = useApi<MonCompte>('/api/moi');
   const mediatheques = useApi<Mediatheque[]>('/api/mediatheques');
-  const [message, setMessage] = useState('');
+  const [message, setMessage] = useState({ texte: '', numero: 0 });
 
   useEffect(() => {
-    if (!message) return;
-    const minuteur = setTimeout(() => setMessage(''), 6000);
+    if (!message.texte) return;
+    const minuteur = setTimeout(() => setMessage((m) => ({ ...m, texte: '' })), 6000);
     return () => clearTimeout(minuteur);
   }, [message]);
+
+  // Le lien suivi a pu disparaître (menu du compte) : la lecture au clavier reprend au début de la nouvelle page
+  const { pathname } = useLocation();
+  const contenu = useRef<HTMLElement>(null);
+  const precedent = useRef(pathname);
+  useEffect(() => {
+    if (precedent.current === pathname) return;
+    precedent.current = pathname;
+    if (document.activeElement === document.body) contenu.current!.focus({ preventScroll: true });
+  }, [pathname]);
 
   const auGuichet = useMatch('/guichet/:code?');
   const erreur = compte.error ?? mediatheques.error;
 
   function terminer(texte: string) {
-    setMessage(texte);
+    setMessage((m) => ({ texte, numero: m.numero + 1 })); // numéroté : le même texte deux fois est bien annoncé deux fois
     compte.reload();
   }
 
@@ -42,7 +52,7 @@ export function RootLayout() {
         </div>
       </header>
 
-      <main className="largeur">
+      <main className="largeur" ref={contenu} tabIndex={-1}>
         {erreur && (
           <Erreur
             message={erreur}
@@ -64,7 +74,11 @@ export function RootLayout() {
       )}
 
       <div className="confirmation" role="status">
-        {message && <p className="verre">{message}</p>}
+        {message.texte && (
+          <p key={message.numero} className="verre">
+            {message.texte}
+          </p>
+        )}
       </div>
       <ScrollRestoration />
     </>

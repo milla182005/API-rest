@@ -3,6 +3,7 @@ import type { Reservation } from '../domain/reservation';
 
 // Ports sortants : ce dont l'application a besoin, sans savoir d'où ça vient.
 
+/** Rend des réservations détachées : une modification n'existe pour les autres qu'après `enregistrer`. */
 export interface DepotReservations {
   compterActives(usagerId: string): Promise<number>;
   /** Exemplaires réservés ou emportés de ces livres, tous usagers confondus (absent = aucun). En une seule requête. */
@@ -22,9 +23,13 @@ export interface DepotNotes {
   resumer(documentIds: string[], usagerId: string): Promise<Map<string, Avis>>;
 }
 
-/** Exécute un travail sans qu'un autre s'intercale entre ses lectures et ses écritures. */
+/**
+ * Lire puis écrire des réservations d'un seul tenant. Le travail reçoit le dépôt lié à la transaction et n'utilise que lui.
+ * Deux travaux simultanés donnent le même résultat que l'un après l'autre (avec PostgreSQL : SERIALIZABLE et nouvel essai,
+ * ou un verrou par usager et par livre). Si le travail échoue, rien n'est enregistré.
+ */
 export interface Transaction {
-  executer<T>(travail: () => Promise<T>): Promise<T>;
+  executer<T>(travail: (depot: DepotReservations) => Promise<T>): Promise<T>;
 }
 
 export type Details = Record<string, unknown>;
@@ -43,5 +48,7 @@ export type CriteresRecherche = { texte?: string; categorie?: string; mediathequ
 export interface Catalogue {
   rechercher(criteres: CriteresRecherche): Promise<Livre[]>;
   trouverLivre(id: string): Promise<Livre | undefined>;
+  /** Les livres de ces identifiants, en une seule requête. */
+  trouverLivres(ids: string[]): Promise<Livre[]>;
   listerMediatheques(): Promise<Mediatheque[]>;
 }

@@ -1,5 +1,5 @@
 /* Une barre de verre avec un champ en creux, puis les catégories */
-.filtres { --doux: #d6d2cb; }
+.filtres { --doux: var(--doux-sur-verre); }
 .barre { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 6px; border-radius: 32px; }
 .barre > div { position: relative; min-width: 0; }
 .barre .champ-recherche { grid-column: 1 / -1; }

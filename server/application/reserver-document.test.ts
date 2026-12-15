@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { Reservation } from '../domain/reservation';
 import { CatalogueEnMemoire } from '../infrastructure/memoire/catalogue-en-memoire';
 import { DepotReservationsEnMemoire } from '../infrastructure/memoire/depot-reservations-en-memoire';
 import { TransactionEnMemoire } from '../infrastructure/memoire/transaction-en-memoire';
+import { reservationExemple } from '../infrastructure/memoire/reservation-exemple';
 import { ReserverDocument } from './reserver-document';
 
 describe('ReserverDocument', () => {
@@ -12,10 +12,10 @@ describe('ReserverDocument', () => {
   beforeEach(() => {
     // Léa : quatre réservations actives et une annulée
     depot = new DepotReservationsEnMemoire([
-      ...['l1', 'l2', 'l3', 'l4'].map((livre) => new Reservation('lea', livre, 'tilleuls')),
-      new Reservation('lea', 'l5', 'tilleuls', 1, 'annulee'),
+      ...['l1', 'l2', 'l3', 'l4'].map((livre) => reservationExemple('lea', livre, 'tilleuls')),
+      reservationExemple('lea', 'l5', 'tilleuls', 1, 'annulee'),
     ]);
-    reserver = new ReserverDocument(depot, new CatalogueEnMemoire(), new TransactionEnMemoire());
+    reserver = new ReserverDocument(new CatalogueEnMemoire(), new TransactionEnMemoire(depot));
   });
 
   it('accepte le premier livre de Léa, puis refuse le second', async () => {
@@ -42,7 +42,7 @@ describe('ReserverDocument', () => {
 
   it('accepte deux réservations du même livre, chacune comptant pour une quelle que soit la quantité', async () => {
     const vide = new DepotReservationsEnMemoire();
-    const cas = new ReserverDocument(vide, new CatalogueEnMemoire(), new TransactionEnMemoire());
+    const cas = new ReserverDocument(new CatalogueEnMemoire(), new TransactionEnMemoire(vide));
     const demande = { usagerId: 'lea', documentId: 'l9', retraitId: 'tilleuls' }; // 5 exemplaires
 
     expect((await cas.executer({ ...demande, quantite: 4 })).accepte).toBe(true);
@@ -52,8 +52,8 @@ describe('ReserverDocument', () => {
   });
 
   it('refuse plus que le stock, en comptant les réservations des autres', async () => {
-    const autres = new DepotReservationsEnMemoire([new Reservation('sam', 'l3', 'gare')]); // 2 exemplaires
-    const cas = new ReserverDocument(autres, new CatalogueEnMemoire(), new TransactionEnMemoire());
+    const autres = new DepotReservationsEnMemoire([reservationExemple('sam', 'l3', 'gare')]); // 2 exemplaires
+    const cas = new ReserverDocument(new CatalogueEnMemoire(), new TransactionEnMemoire(autres));
     const demande = { usagerId: 'lea', documentId: 'l3', retraitId: 'tilleuls' };
 
     expect(await cas.executer({ ...demande, quantite: 2 })).toEqual({ accepte: false, raison: 'stock-insuffisant', reste: 1 });

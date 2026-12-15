@@ -1,6 +1,7 @@
 import type { Categorie, Livre, Mediatheque } from '../../../shared/types';
 import type { Note } from '../../application/ports';
-import { Reservation } from '../../domain/reservation';
+import type { Reservation } from '../../domain/reservation';
+import { reservationExemple } from './reservation-exemple';
 
 // Fausses données, en attendant une vraie base. Tout repart de zéro au redémarrage du serveur.
 
@@ -70,13 +71,13 @@ export const lea = { id: 'lea', prenom: 'Léa', mediatheque: mediatheques[0] };
 // Léa : quatre actives et une annulée, il lui reste une place.
 // Sam : d'autres réservations du réseau, qui occupent des exemplaires.
 export const reservationsInitiales = (): Reservation[] => [
-  new Reservation(lea.id, 'l1', 'tilleuls'),
-  new Reservation(lea.id, 'l2', 'tilleuls'),
-  new Reservation(lea.id, 'l3', 'tilleuls'),
-  new Reservation(lea.id, 'l4', 'tilleuls'),
-  new Reservation(lea.id, 'l5', 'tilleuls', 1, 'annulee'),
-  new Reservation('sam', 'l7', 'gare'),
-  new Reservation('sam', 'l11', 'gare', 2),
+  reservationExemple(lea.id, 'l1', 'tilleuls'),
+  reservationExemple(lea.id, 'l2', 'tilleuls'),
+  reservationExemple(lea.id, 'l3', 'tilleuls'),
+  reservationExemple(lea.id, 'l4', 'tilleuls'),
+  reservationExemple(lea.id, 'l5', 'tilleuls', 1, 'annulee'),
+  reservationExemple('sam', 'l7', 'gare'),
+  reservationExemple('sam', 'l11', 'gare', 2),
 ];
 
 // Notes inventées, données par des usagers fictifs. Le dernier livre n'en a aucune.

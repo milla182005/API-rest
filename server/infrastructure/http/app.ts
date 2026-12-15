@@ -4,6 +4,7 @@ import { requeteEnCours } from '../journal/journal';
 import type { Dependances } from './contexte';
 import { routesErreursSite } from './erreurs-site';
 import { journaliser } from './journaliser';
+import { proteger } from './proteger';
 import { routesLivres } from './livres';
 import { routesReservations } from './reservations';
 import { routesRetraits } from './retraits';
@@ -12,6 +13,7 @@ import { routesRetraits } from './retraits';
 export function creerApp(dependances: Dependances) {
   const app = new Hono().basePath('/api');
   app.use(journaliser(dependances.journal));
+  app.use(proteger);
   app.use(bodyLimit({ maxSize: 10_000, onError: (c) => c.json({ error: 'Demande trop volumineuse.' }, 413) }));
 
   app.route('/', routesLivres(dependances));

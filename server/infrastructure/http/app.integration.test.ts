@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest';
-import type { LivreDisponible, MonCompte, Retrait } from '../../../shared/types';
+import { NOTE_MAX, type LivreDisponible, type MonCompte, type Retrait } from '../../../shared/types';
 import { composer } from '../../composition';
+import * as note from '../../domain/note';
 import { creerJournal } from '../journal/journal';
 
 // Le parcours complet, de la requête HTTP jusqu'au dépôt, avec les données de démonstration.
@@ -23,10 +24,14 @@ it('réserve, refuse la sixième, retire au guichet, puis libère une place', as
   expect((await reserver(livres[0].id)).statut).toBe(201);
   expect((await reserver(livres[1].id)).statut).toBe(409);
 
-  const { codeRetrait } = (await moi()).reservations[0];
+  const [{ codeRetrait }, aAnnuler] = (await moi()).reservations;
   expect((await appeler<Retrait>('POST', `/retraits/${codeRetrait}`)).corps.statut).toBe('retiree');
   expect((await appeler('POST', `/retraits/${codeRetrait}`)).statut).toBe(409);
   expect((await reserver(livres[1].id)).statut).toBe(201);
+
+  expect((await appeler('DELETE', `/reservations/${aAnnuler.id}`)).statut).toBe(200);
+  expect(await appeler('POST', `/retraits/${aAnnuler.codeRetrait}`)).toEqual({ statut: 409, corps: { error: 'Cette réservation a été annulée.' } });
+  expect((await appeler<Retrait>('GET', `/retraits/${aAnnuler.codeRetrait}`)).corps.statut).toBe('annulee');
 });
 
 it('note un livre et retrouve sa note dans le catalogue', async () => {
@@ -50,4 +55,21 @@ it('répond proprement aux demandes invalides', async () => {
   expect((await appeler('DELETE', '/reservations/absente')).statut).toBe(404);
   expect((await appeler('GET', '/retraits/ABCDEFGH')).statut).toBe(404);
   expect((await appeler('GET', '/inconnu')).statut).toBe(404);
+});
+
+it('annonce au site la même note maximale que la règle', () => expect(NOTE_MAX).toBe(note.NOTE_MAX));
+
+it('refuse une demande venue d’un autre site, accepte celle du site', async () => {
+  const app = composer(creerJournal({ niveau: 'silent' }));
+  const reserver = (entetes: Record<string, string>, hote = 'localhost:5173') =>
+    app.request(`http://${hote}/api/reservations`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain', ...entetes },
+      body: JSON.stringify({ livreId: 'l6', retraitId: 'gare' }),
+    });
+  expect((await reserver({ Origin: 'https://mechant.example' })).status).toBe(403);
+  expect((await reserver({ Origin: 'null' })).status).toBe(403);
+  expect((await reserver({ Origin: 'http://mechant.example' }, 'mechant.example')).status).toBe(403);
+  expect((await app.request('http://mechant.example/api/moi')).status).toBe(403);
+  expect((await reserver({ Origin: 'http://localhost:5173' })).status).toBe(201);
 });

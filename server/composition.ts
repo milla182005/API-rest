@@ -1,4 +1,8 @@
-import { AnnulerReservation, ChangerRetrait } from './application/gerer-reservation';
+import { AnnulerReservation } from './application/annuler-reservation';
+import { ChangerRetrait } from './application/changer-retrait';
+import { ConsulterReservations } from './application/consulter-reservations';
+import { ConsulterRetrait } from './application/consulter-retrait';
+import { ListerMediatheques } from './application/lister-mediatheques';
 import { NoterLivre } from './application/noter-livre';
 import type { Journal } from './application/ports';
 import { RechercherLivres } from './application/rechercher-livres';
@@ -12,28 +16,29 @@ import { DepotReservationsEnMemoire } from './infrastructure/memoire/depot-reser
 import { lea, notesInitiales, reservationsInitiales } from './infrastructure/memoire/donnees';
 import { TransactionEnMemoire } from './infrastructure/memoire/transaction-en-memoire';
 
-/** Le seul endroit qui choisit les adapters. Passer à PostgreSQL = changer les quatre premières lignes. */
+/** Le seul endroit qui choisit les adapters. Passer à PostgreSQL = changer les quatre premières lignes, avec des adapters qui respectent `contrats`. */
 export function composer(journal: Journal) {
   const catalogue = new CatalogueEnMemoire();
   const depot = new DepotReservationsEnMemoire(reservationsInitiales());
   const notes = new DepotNotesEnMemoire(notesInitiales());
-  const transaction = new TransactionEnMemoire();
+  const transaction = new TransactionEnMemoire(depot);
 
   return creerApp({
     journal,
     usager: lea,
-    catalogue,
-    depot,
+    mediatheques: new ListerMediatheques(catalogue),
     rechercher: new RechercherLivres(catalogue, depot, notes),
     noter: tracer(journal, 'note', new NoterLivre(notes, catalogue), (demande) => demande),
-    reserver: tracer(journal, 'réservation', new ReserverDocument(depot, catalogue, transaction), (demande, r) => ({
+    mesReservations: new ConsulterReservations(depot, catalogue),
+    reserver: tracer(journal, 'réservation', new ReserverDocument(catalogue, transaction), (demande, r) => ({
       ...demande,
       reservationId: r.accepte ? r.numero : undefined,
     })),
-    retirer: tracer(journal, 'retrait au guichet', new RetirerReservation(depot, transaction), (_code, r) =>
+    consulterRetrait: new ConsulterRetrait(depot, catalogue),
+    retirer: tracer(journal, 'retrait au guichet', new RetirerReservation(transaction), (_code, r) =>
       r.ok ? { reservationId: r.reservation.id, usagerId: r.reservation.usagerId } : {},
     ),
-    annuler: tracer(journal, 'annulation', new AnnulerReservation(depot, transaction), (demande) => demande),
-    changerRetrait: tracer(journal, 'changement de lieu', new ChangerRetrait(depot, catalogue, transaction), (demande) => demande),
+    annuler: tracer(journal, 'annulation', new AnnulerReservation(transaction), (demande) => demande),
+    changerRetrait: tracer(journal, 'changement de lieu', new ChangerRetrait(catalogue, transaction), (demande) => demande),
   });
 }

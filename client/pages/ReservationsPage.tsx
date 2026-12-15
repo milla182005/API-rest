@@ -14,7 +14,10 @@ export function ReservationsPage() {
   useTitre('Mes réservations');
   const { compte, recharger } = usePortail();
   const [ouverte, setOuverte] = useState<Ouverte | null>(null);
-  const fermer = () => setOuverte(null);
+  const fermer = () => {
+    setOuverte(null);
+    recharger(); // le guichet a pu remettre les livres entre-temps
+  };
 
   return (
     <div className="colonne">
@@ -40,15 +43,7 @@ export function ReservationsPage() {
         ))}
       </ul>
 
-      {ouverte?.action === 'presenter' && (
-        <DialogueQrCode
-          reservation={ouverte.reservation}
-          onFermer={() => {
-            fermer();
-            recharger(); // le guichet a pu confirmer le retrait entre-temps
-          }}
-        />
-      )}
+      {ouverte?.action === 'presenter' && <DialogueQrCode reservation={ouverte.reservation} onFermer={fermer} />}
       {ouverte?.action === 'modifier' && <DialogueRetrait reservation={ouverte.reservation} onFermer={fermer} />}
       {ouverte?.action === 'annuler' && <DialogueAnnulation reservation={ouverte.reservation} onFermer={fermer} />}
     </div>

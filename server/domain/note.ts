@@ -1,4 +1,4 @@
-import { NOTE_MAX } from '../../shared/types';
+export const NOTE_MAX = 5;
 
 /** Une note est un nombre entier d'étoiles, de 1 à 5. */
 export function noteValide(etoiles: number): boolean {

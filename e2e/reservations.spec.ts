@@ -54,3 +54,37 @@ test('le QR code permet de retirer les livres au guichet, une seule fois', async
   await expect(page.getByText('Livres remis. Ce code ne peut plus servir.')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Confirmer le retrait' })).toHaveCount(0);
 });
+
+test('deux retraits de suite sont confirmés chacun leur tour', async ({ page, request, baseURL }) => {
+  const { reservations } = await (await request.get(`${baseURL}/api/moi`)).json();
+  const confirmer = async (code: string) => {
+    await page.getByLabel('Code de retrait').fill(code);
+    await page.getByRole('button', { name: 'Chercher' }).click();
+    await page.getByRole('button', { name: 'Confirmer le retrait' }).click();
+    await expect(page.getByText('Livres remis.')).toBeVisible();
+  };
+  await page.goto('/guichet');
+  await confirmer(reservations[0].codeRetrait);
+  const premier = await page.getByText('Retrait confirmé.').elementHandle();
+  await confirmer(reservations[1].codeRetrait);
+
+  await expect(page.getByText('Retrait confirmé.')).toBeVisible();
+  expect(await premier!.evaluate((el) => el.isConnected)).toBe(false); // nouveau message, donc annoncé de nouveau
+});
+
+test('après un refus, la fenêtre montre le stock restant', async ({ page, request, baseURL }) => {
+  const germinal = async () => (await (await request.get(`${baseURL}/api/livres?q=germinal`)).json())[0];
+  await page.goto('/?q=germinal');
+  await page.getByRole('button', { name: 'Réserver Germinal' }).click();
+  const { id, disponibles } = await germinal();
+  for (let i = 1; i < disponibles; i++) await fenetre(page).getByRole('button', { name: 'Un de plus' }).click();
+
+  // Un exemplaire part pendant que la fenêtre est ouverte, sans prendre la dernière place de Léa
+  const { reservations } = await (await request.get(`${baseURL}/api/moi`)).json();
+  await request.delete(`${baseURL}/api/reservations/${reservations[0].id}`);
+  await request.post(`${baseURL}/api/reservations`, { data: { livreId: id, retraitId: 'gare', quantite: 1 } });
+
+  await fenetre(page).getByRole('button', { name: 'Réserver' }).click();
+  await expect(fenetre(page).getByRole('alert')).toContainText('Il ne reste que');
+  await expect(fenetre(page).getByRole('status')).toHaveText(String(disponibles - 1));
+});

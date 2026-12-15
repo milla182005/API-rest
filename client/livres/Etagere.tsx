@@ -21,6 +21,9 @@ type Geste = { x: number; position: number; pas: number; dernierX: number; insta
 export const livreA = <T,>(livres: T[], position: number): T | undefined =>
   livres[((position % livres.length) + livres.length) % livres.length];
 
+/** Vrai si le même livre est aussi affiché plus près du milieu ; à égale distance, seul celui de droite compte. */
+export const estRepete = (ecart: number, nombre: number) => ecart * 2 > nombre || ecart * 2 <= -nombre;
+
 const PAS_MINIMUM = 50; // largeur minimale d'un emplacement, en pixels (voir Etagere.css)
 const SEUIL_GLISSE = 6; // en dessous, c'est un clic
 const ELAN = 160; // durée, en ms, pendant laquelle un geste vif se prolonge
@@ -99,6 +102,7 @@ export function Etagere({ livres, position, onChoisir }: Props) {
   function tirer(e: PointerEvent) {
     const g = geste.current;
     if (!g) return;
+    if (e.buttons === 0) return lacher(e); // relâché hors de l'étagère, sans que le navigateur le signale
     if (!g.glisse) {
       if (Math.abs(e.clientX - g.x) < SEUIL_GLISSE) return;
       cancelAnimationFrame(image.current);
@@ -136,7 +140,7 @@ export function Etagere({ livres, position, onChoisir }: Props) {
 
   function auClavier(e: KeyboardEvent) {
     const pas = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
-    if (!pas || livres.length < 2) return;
+    if (!pas || livres.length < 2 || e.altKey || e.ctrlKey || e.metaKey) return; // Alt+Gauche : page précédente
     e.preventDefault();
     onChoisir(position + pas);
     rail.current!.querySelector<HTMLElement>(`[data-rang="${position + pas}"]`)?.focus({ preventScroll: true });
@@ -162,7 +166,7 @@ export function Etagere({ livres, position, onChoisir }: Props) {
               livre={livreA(livres, p)!}
               rang={p}
               choisi={p === position}
-              repete={Math.abs(p - position) * 2 > livres.length}
+              repete={estRepete(p - position, livres.length)}
             />
           ))}
         </div>

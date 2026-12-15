@@ -9,6 +9,7 @@ export default defineConfig({
   server: {
     port: 5173,
     strictPort: true,
-    proxy: { '/api': 'http://127.0.0.1:3001' },
+    // changeOrigin: false garde l'adresse du site, que l'API compare pour refuser les autres sites (proteger.ts)
+    proxy: { '/api': { target: 'http://127.0.0.1:3001', changeOrigin: false } },
   },
 });

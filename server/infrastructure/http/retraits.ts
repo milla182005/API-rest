@@ -1,23 +1,27 @@
-import { Hono } from 'hono';
+import { Hono, type Context } from 'hono';
 import type { Retrait } from '../../../shared/types';
-import type { Reservation } from '../../domain/reservation';
-import { completer, type Dependances } from './contexte';
+import type { Dependances } from './contexte';
 
 const CODE_INCONNU = 'Aucune réservation ne correspond à ce code.';
 
 /** Guichet. À protéger par une connexion du personnel quand il y en aura une. */
-export function routesRetraits({ catalogue, depot, retirer }: Dependances) {
+export function routesRetraits({ consulterRetrait, retirer }: Dependances) {
   const routes = new Hono();
-  const decrireRetrait = async (r: Reservation): Promise<Retrait> => ({ ...(await completer(catalogue, r)), statut: r.statut });
 
-  routes.get('/retraits/:code', async (c) => {
-    const reservation = await depot.trouverParCode(c.req.param('code'));
-    return reservation ? c.json(await decrireRetrait(reservation)) : c.json({ error: CODE_INCONNU }, 404);
-  });
+  async function repondreFiche(c: Context, code: string) {
+    const resultat = await consulterRetrait.executer(code);
+    if (!resultat.ok) return c.json({ error: CODE_INCONNU }, 404);
+    const { reservation, livre, retrait } = resultat;
+    const fiche: Retrait = { livre, retrait, quantite: reservation.quantite, statut: reservation.statut };
+    return c.json(fiche);
+  }
+
+  routes.get('/retraits/:code', (c) => repondreFiche(c, c.req.param('code')));
 
   routes.post('/retraits/:code', async (c) => {
-    const resultat = await retirer.executer(c.req.param('code'));
-    if (resultat.ok) return c.json(await decrireRetrait(resultat.reservation));
+    const code = c.req.param('code');
+    const resultat = await retirer.executer(code);
+    if (resultat.ok) return repondreFiche(c, code);
 
     switch (resultat.raison) {
       case 'code-inconnu':

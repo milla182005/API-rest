@@ -1,8 +1,8 @@
 import { Hono, type Context } from 'hono';
-import type { MaReservation, MonCompte } from '../../../shared/types';
-import type { ResultatGestion } from '../../application/gerer-reservation';
+import type { MonCompte } from '../../../shared/types';
+import type { ResultatGestion } from '../../application/reservation-active';
 import { PLAFOND_RESERVATIONS } from '../../domain/limite-reservations';
-import { LIVRE_INCONNU, MEDIATHEQUE_INCONNUE, completer, lireCorps, type Dependances } from './contexte';
+import { LIVRE_INCONNU, MEDIATHEQUE_INCONNUE, lireCorps, type Dependances } from './contexte';
 
 function repondreGestion(c: Context, resultat: ResultatGestion) {
   if (resultat.ok) return c.json({ ok: true });
@@ -12,19 +12,22 @@ function repondreGestion(c: Context, resultat: ResultatGestion) {
 }
 
 /** Le compte de l'usager connecté et ses réservations. */
-export function routesReservations({ usager, catalogue, depot, reserver, annuler, changerRetrait }: Dependances) {
+export function routesReservations({ usager, mesReservations, reserver, annuler, changerRetrait }: Dependances) {
   const routes = new Hono();
 
   routes.get('/moi', async (c) => {
-    const actives = await depot.listerActives(usager.id);
-    const reservations = await Promise.all(
-      actives.map(async (r): Promise<MaReservation> => ({ id: r.id, codeRetrait: r.codeRetrait, ...(await completer(catalogue, r)) })),
-    );
+    const reservations = await mesReservations.executer(usager.id);
     const compte: MonCompte = {
       prenom: usager.prenom,
       mediatheque: usager.mediatheque,
       plafond: PLAFOND_RESERVATIONS,
-      reservations,
+      reservations: reservations.map(({ reservation: r, livre, retrait }) => ({
+        id: r.id,
+        codeRetrait: r.codeRetrait,
+        quantite: r.quantite,
+        livre,
+        retrait,
+      })),
     };
     return c.json(compte);
   });

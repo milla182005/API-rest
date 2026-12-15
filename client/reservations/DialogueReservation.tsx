@@ -7,13 +7,21 @@ import { Compteur } from '../ui/Compteur';
 import { Dialogue } from '../ui/Dialogue';
 import { ChoixRetrait } from './ChoixRetrait';
 
-export function DialogueReservation({ livre, onFermer }: { livre: LivreDisponible; onFermer: () => void }) {
+type Props = { livre: LivreDisponible; onFermer: () => void; onRefus: () => void };
+
+export function DialogueReservation({ livre, onFermer, onRefus }: Props) {
   const { compte, mediatheques, terminer } = usePortail();
   const [retraitId, setRetraitId] = useState(compte.mediatheque.id);
-  const [quantite, setQuantite] = useState(1);
+  const [voulue, setVoulue] = useState(1);
+  const quantite = Math.max(1, Math.min(voulue, livre.disponibles)); // le stock peut baisser pendant que la fenêtre est ouverte
 
   async function reserver() {
-    await api('/api/reservations', { method: 'POST', body: JSON.stringify({ livreId: livre.id, retraitId, quantite }) });
+    try {
+      await api('/api/reservations', { method: 'POST', body: JSON.stringify({ livreId: livre.id, retraitId, quantite }) });
+    } catch (refus) {
+      onRefus();
+      throw refus; // affiché par Dialogue
+    }
     onFermer();
     const lieu = mediatheques.find((m) => m.id === retraitId)!.nom;
     terminer(
@@ -33,7 +41,7 @@ export function DialogueReservation({ livre, onFermer }: { livre: LivreDisponibl
         aide={pluriel(livre.disponibles, 'disponible')}
         valeur={quantite}
         maximum={livre.disponibles}
-        onChange={setQuantite}
+        onChange={setVoulue}
       />
       <ChoixRetrait valeur={retraitId} onChange={setRetraitId} />
     </Dialogue>

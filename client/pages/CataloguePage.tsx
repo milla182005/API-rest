@@ -9,6 +9,7 @@ import { BarreFiltres } from '../livres/BarreFiltres';
 import { Etagere, livreA } from '../livres/Etagere';
 import { FicheLivre } from '../livres/FicheLivre';
 import { apparence } from '../livres/apparence';
+import { noterLivre } from '../livres/noterLivre';
 import { TRIS } from '../livres/tris';
 import { useFiltres, type Filtres } from '../livres/useFiltres';
 import { DialogueReservation } from '../reservations/DialogueReservation';
@@ -19,7 +20,7 @@ const AUCUN_CHOIX = { id: '', position: 0 };
 
 export function CataloguePage() {
   useTitre('Catalogue');
-  const { compte, mediatheques } = usePortail();
+  const { compte, mediatheques, recharger } = usePortail();
   const { filtres, changer, effacer } = useFiltres();
   const [enAvant, setEnAvant] = useState(AUCUN_CHOIX);
   const [aReserver, setAReserver] = useState<LivreDisponible | null>(null);
@@ -65,8 +66,10 @@ export function CataloguePage() {
           <Etagere key={livres.map((l) => l.id).join()} livres={livres} position={position} onChoisir={mettreEnAvant} />
           <FicheLivre
             livre={livre}
-            onNote={() => {
-              mettreEnAvant(position); // noter peut changer l'ordre : on reste sur ce livre
+            onNoter={async (etoiles) => {
+              // Noter peut changer l'ordre : on reste sur ce livre, sauf si l'usager en choisit un autre avant la réponse
+              mettreEnAvant(position);
+              await noterLivre(livre.id, etoiles);
               reload();
             }}
             actions={
@@ -92,7 +95,11 @@ export function CataloguePage() {
 
       {aReserver && (
         <DialogueReservation
-          livre={aReserver}
+          livre={livres?.find((l) => l.id === aReserver.id) ?? aReserver}
+          onRefus={() => {
+            reload(); // afficher le stock qui a motivé le refus
+            recharger();
+          }}
           onFermer={() => {
             setAReserver(null);
             reload(); // le stock a pu changer
