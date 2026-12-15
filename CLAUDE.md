@@ -3,6 +3,17 @@
 Guide pour travailler dans ce projet. La présentation et l'installation sont dans [README.md](README.md).
 Le code, les textes et les commentaires sont en français.
 
+@.claude/memoire.md
+
+## Mémoire
+
+La mémoire de ce projet est dans `.claude/memoire.md`, importée ci-dessus. C'est là qu'il faut retenir une décision, une préférence
+ou un reste à faire, pas dans la mémoire personnelle de Claude sur l'ordinateur.
+
+- Corriger ou supprimer une ligne dépassée plutôt que d'en ajouter une qui la contredit.
+- Ne pas y répéter ce que disent le code, ce guide ou l'historique Git.
+- Le dépôt est partagé : aucun mot de passe, aucune information personnelle.
+
 ## Commandes
 
 - `npm start` : API (3001) et site (5173) ensemble, rechargés à chaque modification. Souvent déjà lancé : regarder les ports avant d'en lancer un autre.
