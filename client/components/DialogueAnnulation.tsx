@@ -23,7 +23,7 @@ export function DialogueAnnulation({ reservation, onFermer }: { reservation: MaR
     >
       <p>
         {quantite > 1
-          ? `Les ${quantite} exemplaires de « ${livre.titre} » ne vous seront plus réservés et ${quantite} places seront libérées.`
+          ? `Les ${quantite} exemplaires de « ${livre.titre} » ne vous seront plus réservés et la place sera libérée.`
           : `« ${livre.titre} » ne vous sera plus réservé et la place sera libérée.`}
       </p>
     </Dialogue>

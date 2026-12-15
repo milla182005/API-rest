@@ -42,11 +42,7 @@ export function creerApp({ catalogue, depot, rechercher, reserver, annuler, chan
   app.get('/mediatheques', async (c) => c.json(await catalogue.listerMediatheques()));
 
   app.get('/moi', async (c) => {
-    const [actives, placesPrises, mediatheques] = await Promise.all([
-      depot.listerActives(lea.id),
-      depot.compterActives(lea.id),
-      catalogue.listerMediatheques(),
-    ]);
+    const [actives, mediatheques] = await Promise.all([depot.listerActives(lea.id), catalogue.listerMediatheques()]);
     const reservations = await Promise.all(
       actives.map(
         async (r): Promise<MaReservation> => ({
@@ -61,7 +57,6 @@ export function creerApp({ catalogue, depot, rechercher, reserver, annuler, chan
       prenom: lea.prenom,
       mediatheque: lea.mediatheque,
       plafond: PLAFOND_RESERVATIONS,
-      placesPrises,
       reservations,
     };
     return c.json(compte);
@@ -83,15 +78,7 @@ export function creerApp({ catalogue, depot, rechercher, reserver, annuler, chan
 
     switch (resultat.raison) {
       case 'limite-atteinte':
-        return c.json(
-          {
-            error:
-              resultat.reste > 0
-                ? `Il vous reste ${resultat.reste} place${resultat.reste > 1 ? 's' : ''} sur ${PLAFOND_RESERVATIONS} : demandez moins d'exemplaires.`
-                : `Vous avez déjà ${PLAFOND_RESERVATIONS} réservations actives, le maximum autorisé.`,
-          },
-          409,
-        );
+        return c.json({ error: `Vous avez déjà ${PLAFOND_RESERVATIONS} réservations actives, le maximum autorisé.` }, 409);
       case 'stock-insuffisant':
         return c.json(
           {

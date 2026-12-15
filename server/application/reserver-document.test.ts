@@ -23,7 +23,7 @@ describe('ReserverDocument', () => {
     expect(await depot.compterActives('lea')).toBe(5);
 
     const second = await reserver.executer({ usagerId: 'lea', documentId: 'l7', retraitId: 'tilleuls', quantite: 1 });
-    expect(second).toEqual({ accepte: false, raison: 'limite-atteinte', reste: 0 });
+    expect(second).toEqual({ accepte: false, raison: 'limite-atteinte' });
     expect(await depot.compterActives('lea')).toBe(5);
   });
 
@@ -39,15 +39,15 @@ describe('ReserverDocument', () => {
     expect(await depot.compterActives('lea')).toBe(4);
   });
 
-  it('accepte deux réservations du même livre et compte chaque exemplaire', async () => {
+  it('accepte deux réservations du même livre, chacune comptant pour une quelle que soit la quantité', async () => {
     const vide = new DepotReservationsEnMemoire();
     const cas = new ReserverDocument(vide, new CatalogueEnMemoire());
     const demande = { usagerId: 'lea', documentId: 'l9', retraitId: 'tilleuls' }; // 5 exemplaires
 
-    expect((await cas.executer({ ...demande, quantite: 2 })).accepte).toBe(true);
+    expect((await cas.executer({ ...demande, quantite: 4 })).accepte).toBe(true);
     expect((await cas.executer({ ...demande, quantite: 1 })).accepte).toBe(true);
-    expect(await vide.compterActives('lea')).toBe(3);
-    expect(await cas.executer({ ...demande, quantite: 3 })).toEqual({ accepte: false, raison: 'limite-atteinte', reste: 2 });
+    expect(await vide.compterActives('lea')).toBe(2);
+    expect(await cas.executer({ ...demande, quantite: 1 })).toEqual({ accepte: false, raison: 'stock-insuffisant', reste: 0 });
   });
 
   it('refuse plus que le stock, en comptant les réservations des autres', async () => {

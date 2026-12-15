@@ -1,8 +1,6 @@
 import type { DepotReservations } from '../application/ports';
 import type { Reservation } from '../domain/reservation';
 
-const totalExemplaires = (reservations: Reservation[]) => reservations.reduce((total, r) => total + r.quantite, 0);
-
 export class DepotReservationsEnMemoire implements DepotReservations {
   private readonly reservations: Reservation[];
 
@@ -11,11 +9,13 @@ export class DepotReservationsEnMemoire implements DepotReservations {
   }
 
   async compterActives(usagerId: string) {
-    return totalExemplaires(await this.listerActives(usagerId));
+    return (await this.listerActives(usagerId)).length;
   }
 
   async compterExemplairesReserves(documentId: string) {
-    return totalExemplaires(this.reservations.filter((r) => r.documentId === documentId && r.active));
+    return this.reservations
+      .filter((r) => r.documentId === documentId && r.active)
+      .reduce((total, r) => total + r.quantite, 0);
   }
 
   async listerActives(usagerId: string) {

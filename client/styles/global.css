@@ -220,7 +220,24 @@ dialog {
 dialog::backdrop { background: rgb(18 41 58 / 55%); }
 dialog h2 { font-size: 1.4rem; line-height: 1.2; }
 dialog p { margin: 0.4rem 0 1.1rem; }
-dialog .aide { margin-top: 0.35rem; color: var(--doux); font-size: 0.925rem; }
+.quantite { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.1rem; }
+.quantite p { margin: 0; }
+#quantite-titre { font-weight: 600; }
+.compteur { display: flex; align-items: center; border: 1px solid var(--doux); border-radius: var(--rayon); }
+.compteur button {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  min-height: 46px;
+  padding: 0;
+  border: 0;
+  border-radius: calc(var(--rayon) - 1px);
+  background: transparent;
+  color: var(--bleu);
+}
+.compteur button:hover:enabled { background: var(--bleu-clair); }
+.compteur button:disabled { opacity: 0.35; }
+.compteur output { min-width: 2.25rem; font-size: 1.15rem; font-weight: 700; text-align: center; font-variant-numeric: tabular-nums; }
 dialog .refus { margin: 1rem 0 0; }
 .actions { display: flex; justify-content: flex-end; gap: 0.6rem; margin-top: 1.25rem; }
 

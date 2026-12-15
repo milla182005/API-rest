@@ -40,7 +40,5 @@ export type MonCompte = {
   prenom: string;
   mediatheque: Mediatheque;
   plafond: number;
-  /** Places utilisées : chaque exemplaire réservé en prend une */
-  placesPrises: number;
   reservations: MaReservation[];
 };

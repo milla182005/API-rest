@@ -53,7 +53,7 @@ export function MenuCompte({ compte }: { compte: MonCompte }) {
             <NavLink to="/reservations" onClick={fermer}>
               Mes réservations{' '}
               <span>
-                {compte.placesPrises} sur {compte.plafond}
+                {compte.reservations.length} sur {compte.plafond}
               </span>
             </NavLink>
           </li>
